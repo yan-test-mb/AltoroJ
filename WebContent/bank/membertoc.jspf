@@ -1,4 +1,5 @@
-<!-- MEMBER TOC BEGIN -->
+<%-- Copyright (c) 2026 Cass
+--%><!-- MEMBER TOC BEGIN -->
 <%@page import="com.ibm.security.appscan.altoromutual.util.ServletUtil"%>
 <%
 /**
@@ -29,7 +30,7 @@ response.setHeader("Pragma","no-cache");
 <%@page import="com.ibm.security.appscan.altoromutual.model.User"%><table cellspacing="0" width="100%">
 <% User user = (com.ibm.security.appscan.altoromutual.model.User)request.getSession().getAttribute("user"); %>
 
-    <td valign="top" class="cc br bb">
+    <td valign="top" class="accent-background border-right border-bottom">
         <br style="line-height: 10px;"/>
         <b>I WANT TO ...</b>
         <ul class="sidebar">

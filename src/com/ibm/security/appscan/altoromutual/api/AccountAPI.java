@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.api;
 
 import java.sql.SQLException;
@@ -24,6 +25,12 @@ import com.ibm.security.appscan.altoromutual.util.OperationsUtil;
 public class AccountAPI extends AltoroAPI {
 
 	// For the get method return all accounts
+	/**
+	 * Lists the requesting user's bank accounts.
+	 *
+	 * @param request the HTTP request identifying the user
+	 * @return a JSON account list or an error response
+	 */
 	@GET
 	public Response getAccounts(@Context HttpServletRequest request) {
 
@@ -35,25 +42,32 @@ public class AccountAPI extends AltoroAPI {
 			Account[] account = (OperationsUtil.getUser(request)).getAccounts();
 			// System.out.println("We got so far!");
 			response = "{\"Accounts\":\n[\n";
-			for (int i = 0; i < account.length; i++) {
-				response = response + "{ \"Name\" : \"" + account[i].getAccountName()
-						+ "\", \"id\": \"" + account[i].getAccountId() + "\"}";
-				if (i < account.length - 1)
+			for (int index = 0; index < account.length; index++) {
+				response = response + "{ \"Name\" : \"" + account[index].getAccountName()
+						+ "\", \"id\": \"" + account[index].getAccountId() + "\"}";
+				if (index < account.length - 1)
 					response = response + ",\n";
 			}
 			response = response + "\n]}";
 
-		} catch (Exception e) {
-			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Error: " + e.getLocalizedMessage()).build();
+		} catch (Exception exception) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Error: " + exception.getLocalizedMessage()).build();
 		}
 
 		return Response.status(Response.Status.OK).entity(response).type(MediaType.APPLICATION_JSON_TYPE).build();
 	}
 
 	// Method to return details about a specific account
+	/**
+	 * Retrieves a balance and recent activity for an account.
+	 *
+	 * @param accountNumber the account number from the URL
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a JSON balance and transaction summary or an error response
+	 */
 	@GET
 	@Path("/{accountNo}")
-	public Response getAccountBalance(@PathParam("accountNo") String accountNo,
+	public Response getAccountBalance(@PathParam("accountNo") String accountNumber,
 			@Context HttpServletRequest request) {
 
 		// Check that the user is logged in
@@ -63,86 +77,101 @@ public class AccountAPI extends AltoroAPI {
 		// not checking the account number, side privilege escalation possible
 		try {
 			// Get the account balance
-			double dblBalance = Account.getAccount(accountNo).getBalance();
-			String format = (dblBalance < 1) ? "$0.00" : "$.00";
-			String balance = new DecimalFormat(format).format(dblBalance);
+			double unformattedBalance = Account.getAccount(accountNumber).getBalance();
+			String format = (unformattedBalance < 1) ? "$0.00" : "$.00";
+			String balance = new DecimalFormat(format).format(unformattedBalance);
 			response = "{\"balance\" : \"" + balance + "\" ,\n";
 			// Get the last 10 transactions
 
 			// return Response.status(200).entity(balance).build();
-		} catch (Exception e) {
+		} catch (Exception exception) {
 			return Response
 					.status(Response.Status.INTERNAL_SERVER_ERROR)
-					.entity("{Error : " + e.getLocalizedMessage())
+					.entity("{Error : " + exception.getLocalizedMessage())
 					.build();
 		}
 
 		// Get the last 10 transactions
-		String last10Transactions;
-		last10Transactions = this.getLastTenTransactions(accountNo);
-		if (last10Transactions.equals("Error")) {
+		String lastTenTransactions;
+		lastTenTransactions = this.getLastTenTransactions(accountNumber);
+		if (lastTenTransactions.equals("Error")) {
 			return Response
 					.status(Response.Status.INTERNAL_SERVER_ERROR)
 					.entity("{Error : Unexpected error during transfer}")
 					.build();
 		}
-		response = response + last10Transactions;
+		response = response + lastTenTransactions;
 
-		JSONObject myJson = new JSONObject();
+		JSONObject responseJson = new JSONObject();
 		try {
 
 			response = response
 					+ "\"credits\":[{\"account\":\"1001160140\", \"date\":\"2004-12-29\", \"description\":\"Paycheck\", \"amount\":\"1200\"},{\"account\":\"1001160140\", \"date\":\"2005-01-12\", \"description\":\"Paycheck\", \"amount\":\"1200\"},{\"account\":\"1001160140\", \"date\":\"2005-01-29\", \"description\":\"Paycheck\", \"amount\":\"1200\"},{\"account\":\"1001160140\", \"date\":\"2005-02-12\", \"description\":\"Paycheck\", \"amount\":\"1200\"},{\"account\":\"1001160140\", \"date\":\"2005-03-01\", \"description\":\"Paycheck\", \"amount\":\"1200\"},{\"account\":\"1001160140\", \"date\":\"2005-03-15\", \"description\":\"Paycheck\", \"amount\":\"1200\"}],";
 			response = response
 					+ "\"debits\":[{\"account\":\"1001160140\", \"date\":\"2005-01-17\", \"description\": \"Withdrawal\" , \"amount\":\"2.85\"},{\"account\":\"1001160140\", \"date\":\"2005-01-25\", \"description\": \"Rent\" , \"amount\":\"800\"},{\"account\":\"1001160140\", \"date\":\"2005-01-27\", \"description\": \"Electric Bill\" , \"amount\":\"45.25\"},{\"account\":\"1001160140\", \"date\":\"2005-01-28\", \"description\": \"Heating\" , \"amount\":\"29.99\"},{\"account\":\"1001160140\", \"date\":\"2005-01-29\", \"description\": \"Transfer to Savings\" , \"amount\":\"321\"},{\"account\":\"1001160140\", \"date\":\"2005-01-29\", \"description\": \"Groceries\" , \"amount\":\"19.6\"}]}";
-			myJson =new JSONObject(response);
-			myJson.put("accountId", accountNo);
-			return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
-		}catch (JSONException e) {
-			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("An error has occurred: " + e.getLocalizedMessage()).build();
+			responseJson =new JSONObject(response);
+			responseJson.put("accountId", accountNumber);
+			return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+		}catch (JSONException exception) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("An error has occurred: " + exception.getLocalizedMessage()).build();
 		}
 	}
 
 	// Methods for getting the transactions
 
 	// Get the last 10 transactions
+	/**
+	 * Retrieves the most recent transactions for an account.
+	 *
+	 * @param accountNumber the account number from the URL
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a response containing up to ten recent transactions or an error
+	 */
 	@GET
 	@Path("/{accountNo}/transactions")
 	public Response showLastTenTransactions(
-			@PathParam("accountNo") String accountNo,
+			@PathParam("accountNo") String accountNumber,
 			@Context HttpServletRequest request) {
 		String response;
 
 		response = "{";
 		// Get the last 10 transactions
-		String last10Transactions;
-		last10Transactions = this.getLastTenTransactions(accountNo);
-		if (last10Transactions.equals("Error")) {
+		String lastTenTransactions;
+		lastTenTransactions = this.getLastTenTransactions(accountNumber);
+		if (lastTenTransactions.equals("Error")) {
 			return Response
 					.status(Response.Status.INTERNAL_SERVER_ERROR)
 					.entity("{Error : Unexpected error during transfer}")
 					.build();
 		}
-		response = response + last10Transactions;
+		response = response + lastTenTransactions;
 		response = response + "}";
 
 		try {
-			JSONObject myJson = new JSONObject();
-			myJson =new JSONObject(response);
-			return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
-		} catch (JSONException e) {
+			JSONObject responseJson = new JSONObject();
+			responseJson =new JSONObject(response);
+			return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+		} catch (JSONException exception) {
 			return Response
 					.status(Response.Status.OK)
-					.entity("{ \"Error\" : \"Unexpected error occured retrieving transactions.\"} " + e.getLocalizedMessage())
+					.entity("{ \"Error\" : \"Unexpected error occured retrieving transactions.\"} " + exception.getLocalizedMessage())
 					.build();
 		}
 	}
 
 	// Get transactions between two dates
+	/**
+	 * Looks up transactions over a date range for a bank account.
+	 *
+	 * @param accountNumber the account number from the URL
+	 * @param requestBody the JSON body with startDate and endDate strings
+	 * @param request the HTTP request identifying the user
+	 * @return a JSON transaction list or an error response
+	 */
 	@POST
 	@Path("/{accountNo}/transactions")
-	public Response getTransactions(@PathParam("accountNo") String accountNo,
-			String bodyJSON, @Context HttpServletRequest request) throws SQLException {
+	public Response getTransactions(@PathParam("accountNo") String accountNumber,
+			String requestBody, @Context HttpServletRequest request) throws SQLException {
 
 		/*if (!this.loggedIn(request)) {
 			return Response.status(401).entity("{\"loggedIn\" : \"false\"}")
@@ -152,12 +181,12 @@ public class AccountAPI extends AltoroAPI {
 		String startString;
 		String endString;
 		
-		JSONObject myJson = new JSONObject();
+		JSONObject responseJson = new JSONObject();
 		try {
-			myJson =new JSONObject(bodyJSON);
-			startString = (String) myJson.get("startDate");
-			endString = (String) myJson.get("endDate");
-		} catch (JSONException e) {
+			responseJson =new JSONObject(requestBody);
+			startString = (String) responseJson.get("startDate");
+			endString = (String) responseJson.get("endDate");
+		} catch (JSONException exception) {
 			return Response.status(Response.Status.BAD_REQUEST)
 					.entity("{Error : Unexpected request format}").build();
 		}
@@ -166,58 +195,58 @@ public class AccountAPI extends AltoroAPI {
 
 		try {
 			Account[] account = new Account[1];
-			account[0] = user.lookupAccount(Long.parseLong(accountNo));
+			account[0] = user.lookupAccount(Long.parseLong(accountNumber));
 
 			transactions = user.getUserTransactions(startString, endString,
 					account);
-		} catch (SQLException e) {
+		} catch (SQLException exception) {
 			return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-					.entity("{Error : Database failed to return requested data} " + e.getLocalizedMessage())
+					.entity("{Error : Database failed to return requested data} " + exception.getLocalizedMessage())
 					.build();
 		}
 
 		String response = "{\"transactions\":[";
 		
-		for (int i = 0; i < transactions.length; i++) {
+		for (int index = 0; index < transactions.length; index++) {
 			// limit to 100 entries
-			if (i == 100)
+			if (index == 100)
 				break;
 
-			double dblAmt = transactions[i].getAmount();
-			String format = (dblAmt < 1) ? "$0.00" : "$.00";
-			String amount = new DecimalFormat(format).format(dblAmt);
+			double unformattedAmount = transactions[index].getAmount();
+			String format = (unformattedAmount < 1) ? "$0.00" : "$.00";
+			String amount = new DecimalFormat(format).format(unformattedAmount);
 			String date = new SimpleDateFormat("yyyy-MM-dd HH:mm")
-					.format(transactions[i].getDate());
+					.format(transactions[index].getDate());
 
-			response += "{\"id\":" + "\"" + transactions[i].getTransactionId()
+			response += "{\"id\":" + "\"" + transactions[index].getTransactionId()
 					+ "\"," + "\"date\":" + "\"" + date + "\","
-					+ "\"account\":\"" + transactions[i].getAccountId() + "\","
-					+ "\"type\":\"" + transactions[i].getTransactionType()+
+					+ "\"account\":\"" + transactions[index].getAccountId() + "\","
+					+ "\"type\":\"" + transactions[index].getTransactionType()+
 					"\"," + "\"amount\":\"" + amount + "\"}";
-			if(i<transactions.length-1) response+=",";
+			if(index<transactions.length-1) response+=",";
 		}
 		response += "]}";
 
 		try {
-			myJson =new JSONObject(response);
-			return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
-		} catch (JSONException e) {
-			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("An error has occurred: " + e.getLocalizedMessage()).build();
+			responseJson =new JSONObject(response);
+			return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+		} catch (JSONException exception) {
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("An error has occurred: " + exception.getLocalizedMessage()).build();
 		}
 	}
 
 	// utilities for the API
-	private String getLastTenTransactions(String accountNo) {
+	private String getLastTenTransactions(String accountNumber) {
 		String response = "";
 		try {
 			response = response + "\"last_10_transactions\" :\n[";
 			Transaction[] transactions = DBUtil
 					.getTransactions(null, null, new Account[] { DBUtil
-							.getAccount(Long.valueOf(accountNo)) }, 10);
+							.getAccount(Long.valueOf(accountNumber)) }, 10);
 			for (Transaction transaction : transactions) {
-				double dblAmt = transaction.getAmount();
-				String dollarFormat = (dblAmt < 1) ? "$0.00" : "$.00";
-				String amount = new DecimalFormat(dollarFormat).format(dblAmt);
+				double unformattedAmount = transaction.getAmount();
+				String dollarFormat = (unformattedAmount < 1) ? "$0.00" : "$.00";
+				String amount = new DecimalFormat(dollarFormat).format(unformattedAmount);
 				String date = new SimpleDateFormat("yyyy-MM-dd")
 						.format(transaction.getDate());
 				response = response + "{\"date\" : \"" + date
@@ -226,8 +255,8 @@ public class AccountAPI extends AltoroAPI {
 						+ "\", \"ammount\" : \"" + amount + "\" },\n";
 			}
 			response = response + "],\n";
-		} catch (Exception e) {
-			return "Error: " + e.getLocalizedMessage();
+		} catch (Exception exception) {
+			return "Error: " + exception.getLocalizedMessage();
 		}
 
 		return response;

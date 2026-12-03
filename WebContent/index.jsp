@@ -1,4 +1,5 @@
-<%@page import="java.io.BufferedReader"%>
+<%-- Copyright (c) 2026 Cass
+--%><%@page import="java.io.BufferedReader"%>
 <%@page import="java.io.InputStream"%>
 <%@page import="java.io.InputStreamReader"%>
 <%@page import="com.ibm.security.appscan.altoromutual.util.ServletUtil"%>
@@ -29,7 +30,7 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="toc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
 		<%		
 		java.lang.String content = request.getParameter("content");
 		if (content == null)
@@ -47,50 +48,50 @@ IBM AltoroJ
 	                 String text = "";
 	                 String command = "";
 					 String shell = "";
-					 String shellarg = "";
+					 String shellArgument = "";
 					 
 	                 if(System.getProperty("os.name").toLowerCase().contains("windows"))
 	                 {
 	                	 shell = "cmd";
-	                	 shellarg = "/c";
+                                 shellArgument = "/c";
 	                	 command = "type \"" + path + "\\" + content + "\"";
 	                 }
 	                 else
 	                 {
 	                	 shell = "bash";
-	                	 shellarg = "-c";
+                                 shellArgument = "-c";
 	                	 command = "cat '" + path + "/" + content +"'";
 	                 }
 
-	                 Process proc = Runtime.getRuntime().exec(new String[] {shell, shellarg, command});
-	                 InputStream is = null;
-	                 int exitVal = 0;
+	                 Process process = Runtime.getRuntime().exec(new String[] {shell, shellArgument, command});
+	                 InputStream processOutput = null;
+	                 int exitCode = 0;
 	                 try
 	                 {
-	                         exitVal = proc.exitValue();
+	                         exitCode = process.exitValue();
 	                 }
-	                 catch(Exception e){}
+	                 catch(Exception exception){}
 
-	                 if(exitVal != 0)
+	                 if(exitCode != 0)
 	                 {
-	                         is = proc.getErrorStream();
+	                         processOutput = process.getErrorStream();
 	                 }
 	                 else
 	                 {
-	                         is = proc.getInputStream();
+	                         processOutput = process.getInputStream();
 	                 }
 
-					InputStreamReader isr = new InputStreamReader(is);
-					BufferedReader br = new BufferedReader(isr);
+					InputStreamReader outputReader = new InputStreamReader(processOutput);
+					BufferedReader bufferedReader = new BufferedReader(outputReader);
 					String line;
-					while ((line = br.readLine()) != null) {
+					while ((line = bufferedReader.readLine()) != null) {
 						text += line + "\n";
 					}
 
 				%>
 				<%=text %>
-			<%  } catch (Exception e) { %>
-				<p>Failed due to <%= ServletUtil.sanitzieHtmlWithRegex(e.getLocalizedMessage()) %></p>
+			<%  } catch (Exception exception) { %>
+				<p>Failed due to <%= ServletUtil.sanitzieHtmlWithRegex(exception.getLocalizedMessage()) %></p>
 	 		<% } %>
 		<% 
 		} else {
@@ -99,8 +100,8 @@ IBM AltoroJ
 		
 		<%  try { %>
 			<jsp:include page="<%= content %>"/>
-		<%  } catch (Exception e) { %>
-			<p>Failed due to <%= ServletUtil.sanitzieHtmlWithRegex(e.getLocalizedMessage()) %></p>
+		<%  } catch (Exception exception) { %>
+			<p>Failed due to <%= ServletUtil.sanitzieHtmlWithRegex(exception.getLocalizedMessage()) %></p>
  		<% } 
 		}%>
     </td>

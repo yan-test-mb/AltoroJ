@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.api;
 
 import java.security.InvalidParameterException;
@@ -19,65 +20,78 @@ import com.ibm.security.appscan.altoromutual.util.OperationsUtil;
 @Path("/login")
 public class LoginAPI{
 
+	/**
+	 * Reports login status for a request that passed the API authentication filter.
+	 *
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a JSON response reporting a logged-in status
+	 */
 	@GET
 	public Response checkLogin(@Context HttpServletRequest request) throws JSONException {
-		JSONObject myJson = new JSONObject();
-		myJson.put("loggedin", "true");
-		return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+		JSONObject responseJson = new JSONObject();
+		responseJson.put("loggedin", "true");
+		return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
 	}
 
+	/**
+	 * Processes a login request.
+	 *
+	 * @param requestBody the JSON body containing username and password
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a JSON response containing login status and a token on success, or an error response
+	 */
 	@POST
 	@PermitAll
-	public Response login(String bodyJSON, @Context HttpServletRequest request) throws JSONException {
+	public Response login(String requestBody, @Context HttpServletRequest request) throws JSONException {
 
-		JSONObject myJson = new JSONObject();
+		JSONObject responseJson = new JSONObject();
 		try {
-			myJson =new JSONObject(bodyJSON);
-		} catch (Exception e) {
+			responseJson =new JSONObject(requestBody);
+		} catch (Exception exception) {
 			// e.printStackTrace();
-			myJson.clear();
-			myJson.put("error", "body is not JSON");
-			return Response.status(Response.Status.BAD_REQUEST).entity(myJson.toString()).build();
+			responseJson.clear();
+			responseJson.put("error", "body is not JSON");
+			return Response.status(Response.Status.BAD_REQUEST).entity(responseJson.toString()).build();
 		}
 
 		// Check username and password parameters are there
-		if (!(myJson.containsKey("username") && myJson.containsKey("password"))) {
-			myJson.clear();
-			myJson.put("error", "username or password parameter missing");
-			return Response.status(Response.Status.BAD_REQUEST).entity(myJson.toString()).build();
+		if (!(responseJson.containsKey("username") && responseJson.containsKey("password"))) {
+			responseJson.clear();
+			responseJson.put("error", "username or password parameter missing");
+			return Response.status(Response.Status.BAD_REQUEST).entity(responseJson.toString()).build();
 		}
 
 		String username, password;
-		username = myJson.get("username").toString().toLowerCase();
-		password = myJson.get("password").toString().toLowerCase();
+		username = responseJson.get("username").toString().toLowerCase();
+		password = responseJson.get("password").toString().toLowerCase();
 
-		myJson.clear();
+		responseJson.clear();
 		
 		try {
 			if (!DBUtil.isValidUser(username, password)) {
 				throw new InvalidParameterException(
 						"We're sorry, but this username or password was not found in our system.");
 			}
-		} catch (Exception e) {
-			if (e instanceof InvalidParameterException)
-				System.out.println("Invalid user error: " + e.getLocalizedMessage());
+		} catch (Exception exception) {
+			if (exception instanceof InvalidParameterException)
+				System.out.println("Invalid user error: " + exception.getLocalizedMessage());
 			
-			myJson.put("error", e.getLocalizedMessage());
-			return Response.status(Response.Status.BAD_REQUEST).entity(myJson.toString()).build();
+			responseJson.put("error", exception.getLocalizedMessage());
+			return Response.status(Response.Status.BAD_REQUEST).entity(responseJson.toString()).build();
 		}
 
 		try {
-			myJson.put("success", username + " is now logged in");
+			responseJson.put("success", username + " is now logged in");
 			
 			//Generate a very basic auth token      			
-			String authToken = Base64.encodeBase64String(username.getBytes()) +":"+ Base64.encodeBase64String(password.getBytes()) +":"+OperationsUtil.makeRandomString();
+			String authorizationToken = Base64.encodeBase64String(username.getBytes()) +":"+ Base64.encodeBase64String(password.getBytes()) +":"+OperationsUtil.makeRandomString();
 			
-			myJson.put("Authorization",Base64.encodeBase64String(authToken.getBytes()));
-			return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
-		} catch (Exception ex) {
-			myJson.put("failed", "Unexpected error occured. Please try again.");
-			myJson.put("error", ex.getLocalizedMessage());
-			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(myJson.toString()).build();
+			responseJson.put("Authorization",Base64.encodeBase64String(authorizationToken.getBytes()));
+			return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+		} catch (Exception exception) {
+			responseJson.put("failed", "Unexpected error occured. Please try again.");
+			responseJson.put("error", exception.getLocalizedMessage());
+			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(responseJson.toString()).build();
 		}
 	}
 }

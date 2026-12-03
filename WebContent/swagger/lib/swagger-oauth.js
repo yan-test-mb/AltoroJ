@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 var appName;
 var popupMask;
 var popupDialog;

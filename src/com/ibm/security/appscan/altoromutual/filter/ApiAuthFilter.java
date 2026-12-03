@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.filter;
 
 import java.io.IOException;
@@ -26,6 +27,12 @@ public class ApiAuthFilter implements ContainerRequestFilter {
 	
 	private static final String AUTHENTICATION_SCHEME = "Bearer";
 	
+	/**
+	 * Checks REST request authentication and aborts rejected requests.
+	 * Does not return a value.
+	 *
+	 * @param requestContext the incoming REST request context
+	 */
 	@Override
 	public void filter(ContainerRequestContext requestContext) throws IOException {
 		
@@ -68,8 +75,8 @@ public class ApiAuthFilter implements ContainerRequestFilter {
 			            .entity(NOT_LOGGED_IN_ERROR).build());
 				return;
 			}
-		} catch (SQLException e) {
-			requestContext.abortWith(Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("An error has occurred: "+e.getLocalizedMessage()).build());
+		} catch (SQLException exception) {
+			requestContext.abortWith(Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("An error has occurred: "+exception.getLocalizedMessage()).build());
 		}
 	}
 }

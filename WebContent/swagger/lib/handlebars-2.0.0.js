@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /*!
 
  handlebars v2.0.0

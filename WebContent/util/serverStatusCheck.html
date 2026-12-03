@@ -1,79 +1,91 @@
+<!-- Copyright (c) 2026 Cass -->
 <HTML>
 <HEAD><TITLE>Website Service Status</TITLE></HEAD>
 
 <SCRIPT>
-var xmlHttp = false;
+var statusRequest = false;
 
 	//http://www.ibm.com/developerworks/web/library/wa-ajaxintro1/index.html
 	/* Create a new XMLHttpRequest object to talk to the Web server */
-	xmlHttp = false;
+	statusRequest = false;
 	/*@cc_on @*/
 	/*@if (@_jscript_version >= 5)
 	try {
-	  xmlHttp = new ActiveXObject("Msxml2.XMLHTTP");
-	} catch (e) {
+	  statusRequest = new ActiveXObject("Msxml2.XMLHTTP");
+	} catch (activeXException) {
 	  try {
-	    xmlHttp = new ActiveXObject("Microsoft.XMLHTTP");
-	  } catch (e2) {
- 	   xmlHttp = false;
+	    statusRequest = new ActiveXObject("Microsoft.XMLHTTP");
+	  } catch (fallbackException) {
+           statusRequest = false;
  	 }
 	}
 	@end @*/
 
 	
-	if (!xmlHttp && typeof XMLHttpRequest != 'undefined') {
-	  xmlHttp = new XMLHttpRequest();
+	if (!statusRequest && typeof XMLHttpRequest != 'undefined') {
+	  statusRequest = new XMLHttpRequest();
 	}
 
-var sLastHostName='';
-function checkSiteStatus(sHostName)
+var lastRequestedHostName='';
+/**
+ * Requests status information for a host.
+ *
+ * @param {string} hostName The host to check.
+ * @returns {void} Does not return a value.
+ */
+function checkSiteStatus(hostName)
 {
-	sLastHostName = sHostName;
+	lastRequestedHostName = hostName;
 	//Make JSON request
-	xmlHttp.open("GET","util/serverStatusCheckService.jsp?HostName=" + sHostName);
-	xmlHttp.onreadystatechange = StateChangeForJSON;
-	xmlHttp.send(null);
+	statusRequest.open("GET","util/serverStatusCheckService.jsp?HostName=" + hostName);
+	statusRequest.onreadystatechange = updateSiteStatus;
+	statusRequest.send(null);
 }
-function StateChangeForJSON()
+/**
+ * Renders the completed status request or its error.
+ *
+ * @returns {void} Does not return a value.
+ */
+function updateSiteStatus()
 {
-	if(xmlHttp.readyState == 4 && xmlHttp.status == 200)
+	if(statusRequest.readyState == 4 && statusRequest.status == 200)
 	{
-		var jsonObj = eval('('+ xmlHttp.responseText + ')');
-		var jsonFetchHostStatus = jsonObj["HostStatus"];
-		var jsonFetchHostName=jsonObj["HostName"];
+		var statusPayload = eval('('+ statusRequest.responseText + ')');
+		var hostStatus = statusPayload["HostStatus"];
+		var reportedHostName=statusPayload["HostName"];
 		//get JSON values and output
-		x=document.getElementById('FetchHostName');
-		x.innerHTML=jsonFetchHostName;
-		x=document.getElementById('FetchHostStatus');
-		x.innerHTML=jsonFetchHostStatus;
+		statusDisplayElement=document.getElementById('FetchHostName');
+		statusDisplayElement.innerHTML=reportedHostName;
+		statusDisplayElement=document.getElementById('FetchHostStatus');
+		statusDisplayElement.innerHTML=hostStatus;
 	}
-	else if(xmlHttp.readyState == 4 && xmlHttp.status == 500)
+	else if(statusRequest.readyState == 4 && statusRequest.status == 500)
 	{
-		x=document.getElementById('FetchHostName');
-		x.innerHTML=sLastHostName;
-		x=document.getElementById('FetchHostStatus');
-		x.innerHTML='The service returned an error. Please be patient while our administrators fix the issue.';
+		statusDisplayElement=document.getElementById('FetchHostName');
+		statusDisplayElement.innerHTML=lastRequestedHostName;
+		statusDisplayElement=document.getElementById('FetchHostStatus');
+		statusDisplayElement.innerHTML='The service returned an error. Please be patient while our administrators fix the issue.';
 	}
-	else if(xmlHttp.readyState == 4 && xmlHttp.status == 404)
+	else if(statusRequest.readyState == 4 && statusRequest.status == 404)
 	{
-		x=document.getElementById('FetchHostName');
-		x.innerHTML=sLastHostName;
-		x=document.getElementById('FetchHostStatus');
-		x.innerHTML='The service returned an error. The status service appears to not be available';
+		statusDisplayElement=document.getElementById('FetchHostName');
+		statusDisplayElement.innerHTML=lastRequestedHostName;
+		statusDisplayElement=document.getElementById('FetchHostStatus');
+		statusDisplayElement.innerHTML='The service returned an error. The status service appears to not be available';
 	}
-	else if(xmlHttp.readyState == 4 && xmlHttp.status == 401)
+	else if(statusRequest.readyState == 4 && statusRequest.status == 401)
 	{
-		x=document.getElementById('FetchHostName');
-		x.innerHTML=sLastHostName;
-		x=document.getElementById('FetchHostStatus');
-		x.innerHTML='The service returned a 401 unauthorized error, indicating it was implemented incorrectly';
+		statusDisplayElement=document.getElementById('FetchHostName');
+		statusDisplayElement.innerHTML=lastRequestedHostName;
+		statusDisplayElement=document.getElementById('FetchHostStatus');
+		statusDisplayElement.innerHTML='The service returned a 401 unauthorized error, indicating it was implemented incorrectly';
 	}
-	else if(xmlHttp.readyState == 4 && xmlHttp.status == 302)
+	else if(statusRequest.readyState == 4 && statusRequest.status == 302)
 	{
-		x=document.getElementById('FetchHostName');
-		x.innerHTML=sLastHostName;
-		x=document.getElementById('FetchHostStatus');
-		x.innerHTML='The service returned a 302 redirect, indicating it was implemented incorrectly';
+		statusDisplayElement=document.getElementById('FetchHostName');
+		statusDisplayElement.innerHTML=lastRequestedHostName;
+		statusDisplayElement=document.getElementById('FetchHostStatus');
+		statusDisplayElement.innerHTML='The service returned a 302 redirect, indicating it was implemented incorrectly';
 	}
 }
 

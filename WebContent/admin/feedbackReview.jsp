@@ -1,4 +1,5 @@
-<%@page import="java.util.ArrayList"%>
+<%-- Copyright (c) 2026 Cass
+--%><%@page import="java.util.ArrayList"%>
 <%@page import="com.sun.xml.internal.bind.v2.runtime.unmarshaller.XsiNilLoader.Array"%>
 <%@page import="com.ibm.security.appscan.altoromutual.model.Feedback"%>
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
@@ -27,7 +28,7 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="/bank/membertoc.jspf"/>
-	<td valign="top" colspan="3" class="bb">
+	<td valign="top" colspan="3" class="border-bottom">
 		<%@page import="com.ibm.security.appscan.altoromutual.util.ServletUtil"%>
 		
 		<% if (ServletUtil.isAppPropertyTrue("enableFeedbackRetention")){%>
@@ -38,29 +39,29 @@ IBM AltoroJ
 		
 		ArrayList<Feedback> feedbackDetails = ServletUtil.getAllFeedback();
 		
-		for (int i=0; i<feedbackDetails.size();i++){
+		for (int feedbackIndex=0; feedbackIndex<feedbackDetails.size();feedbackIndex++){
 			
 		%>
 			<table border=0>
 			  <tr>
 			    <td align=right>Feedback ID:</td>
-			    <td valign=top><%=feedbackDetails.get(i).getFeedbackID() %></td>
+			    <td valign=top><%=feedbackDetails.get(feedbackIndex).getFeedbackID() %></td>
 			  </tr>
 			  <tr>
 			    <td align=right>Customer Name:</td>
-			    <td valign=top><%=feedbackDetails.get(i).getName() %></td>
+			    <td valign=top><%=feedbackDetails.get(feedbackIndex).getName() %></td>
 			  </tr>
 			  <tr>
 			    <td align=right>Customer Email Address:</td>
-			    <td valign=top><%=feedbackDetails.get(i).getEmail() %></td>
+			    <td valign=top><%=feedbackDetails.get(feedbackIndex).getEmail() %></td>
 			  </tr>
 			  <tr>
 			    <td align=right>Customer Subject:</td>
-			    <td valign=top><%=feedbackDetails.get(i).getSubject() %></td>
+			    <td valign=top><%=feedbackDetails.get(feedbackIndex).getSubject() %></td>
 			  </tr>
 			  <tr>
 			    <td align=right valign=top>Customer Question/Comment:</td>
-			    <td><%=feedbackDetails.get(i).getMessage()%></td>
+			    <td><%=feedbackDetails.get(feedbackIndex).getMessage()%></td>
 			  </tr>
 			</table>
 			<hr>

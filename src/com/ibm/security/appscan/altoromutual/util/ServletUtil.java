@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
  This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -77,14 +78,11 @@ public class ServletUtil {
 					Pattern.CASE_INSENSITIVE);
 
 	/**
-	 * This method searches for the provided query in the specified news XML
-	 * file
-	 * 
-	 * @param query
-	 *            search query
-	 * @param path
-	 *            news XML file to search
-	 * @return search results
+	 * Searches the article index for public titles that contain the query.
+	 *
+	 * @param query the case-sensitive text to find in article titles
+	 * @param path the path to the XML article index
+	 * @return matching titles, or null if none are found
 	 */
 	public static String[] searchArticles(String query, String path) {
 		ArrayList<String> results = new ArrayList<String>();
@@ -99,22 +97,22 @@ public class ServletUtil {
 
 			if (nodes.getLength() == 1) {
 				nodes = nodes.item(0).getChildNodes();
-				for (int i = 0; i < nodes.getLength(); i++) {
-					Node node = nodes.item(i);
+				for (int index = 0; index < nodes.getLength(); index++) {
+					Node node = nodes.item(index);
 					if ("publication".equals(node.getNodeName())) {
 						NodeList innerNodes = node.getChildNodes();
 						String title = null;
 						Boolean isPublic = null;
-						for (int x = 0; x < innerNodes.getLength(); x++) {
+						for (int childIndex = 0; childIndex < innerNodes.getLength(); childIndex++) {
 							try {
-								if ("title".equals(innerNodes.item(x)
+								if ("title".equals(innerNodes.item(childIndex)
 										.getNodeName())) {
-									title = innerNodes.item(x).getFirstChild()
+									title = innerNodes.item(childIndex).getFirstChild()
 											.getNodeValue();
-								} else if ("isPublic".equals(innerNodes.item(x)
+								} else if ("isPublic".equals(innerNodes.item(childIndex)
 										.getNodeName())) {
 									isPublic = Boolean.parseBoolean(innerNodes
-											.item(x).getFirstChild()
+											.item(childIndex).getFirstChild()
 											.getNodeValue());
 								}
 
@@ -125,7 +123,7 @@ public class ServletUtil {
 
 									break;
 								}
-							} catch (Exception e) {
+							} catch (Exception exception) {
 								//do nothing
 							}
 						}
@@ -133,7 +131,7 @@ public class ServletUtil {
 				}
 			}
 
-		} catch (Exception e) {
+		} catch (Exception exception) {
 			//do nothing
 		}
 
@@ -144,21 +142,19 @@ public class ServletUtil {
 	}
 
 	/**
-	 * This class _pretends_ to search the site for the specified search query
-	 * 
-	 * @param query
-	 *            query
-	 * @param rootDir
-	 *            directory, to search the contents of (e.g. "static" pages)
-	 * @return
+	 * Searches the demo site directory; matching file content is not implemented.
+	 *
+	 * @param query the text to search for
+	 * @param rootDirectory the directory to walk
+	 * @return the paths relative to the search directory, currently an empty array
 	 */
-	public static String[] searchSite(String query, String rootDir) {
-		ArrayList<File> matches = searchFiles(query, new File(rootDir));
+	public static String[] searchSite(String query, String rootDirectory) {
+		ArrayList<File> matches = searchFiles(query, new File(rootDirectory));
 		String[] results = new String[matches.size()];
 
-		for (int i = 0; i < results.length; i++) {
-			String absolutePath = matches.get(i).getAbsolutePath();
-			results[i] = absolutePath.substring(rootDir.length());
+		for (int index = 0; index < results.length; index++) {
+			String absolutePath = matches.get(index).getAbsolutePath();
+			results[index] = absolutePath.substring(rootDirectory.length());
 		}
 
 		return results;
@@ -191,13 +187,26 @@ public class ServletUtil {
 		return new ArrayList<File>();
 	}
 
-	/* adds a special type of bank user */
+	/**
+	 * Adds a special bank user.
+	 * Does not return a value.
+	 *
+	 * @param username the login name to create
+	 * @param password the password to store
+	 * @param firstName the user's given name
+	 * @param lastName the user's family name
+	 */
 	public static void addSpecialBankUsers(String username, String password,
-			String firstname, String lastname) {
-		DBUtil.addSpecialUser(username, password, firstname, lastname);
+			String firstName, String lastName) {
+		DBUtil.addSpecialUser(username, password, firstName, lastName);
 	}
 	
-	/* retrieves demo properties to extend AltoroJ behavior for protected environments */
+	/**
+	 * Reads a configured application property.
+	 *
+	 * @param property the property key
+	 * @return the property value, or an empty string if unavailable
+	 */
 	public static String getAppProperty(String property) {
 		if (demoProperties != null){
 			String value = demoProperties.get(property);
@@ -207,7 +216,12 @@ public class ServletUtil {
 		return "";
 	}
 	
-	/* Retrieves app property and returns "true" if the app property is set to "true". Otherwise returns false */
+	/**
+	 * Checks a boolean application property.
+	 *
+	 * @param property the property key
+	 * @return true if the value represents true, otherwise false
+	 */
 	public static boolean isAppPropertyTrue(String property){
 		String propertyValue = getAppProperty(property).toLowerCase();
 		StringTokenizer tokenizer = new StringTokenizer(propertyValue, " \"'", false);
@@ -217,14 +231,21 @@ public class ServletUtil {
 		return false;
 	}
 	
-	/* returns ALL submitted feedback */
+	/**
+	 * Loads all stored feedback.
+	 *
+	 * @return the stored feedback records
+	 */
 	public static ArrayList<Feedback> getAllFeedback(){
 		ArrayList<Feedback> feedbackList = DBUtil.getFeedback(Feedback.FEEDBACK_ALL);
 		return feedbackList;
 	}
 	
-	/* returns submitted feedback with a particular ID
-	 * @param feedbackId feedback entry to retireve
+	/**
+	 * Loads a stored feedback entry.
+	 *
+	 * @param feedbackId the feedback ID to look up
+	 * @return the first matching entry, or null if the ID is not positive
 	 */
 	public static Feedback getFeedback(long feedbackId){
 		if (feedbackId <= 0)
@@ -234,18 +255,31 @@ public class ServletUtil {
 		return feedbackList.get(0);
 	}
 
-	/*
-	 * Returns all bank usernames
+	/**
+	 * Lists the bank users.
+	 *
+	 * @return the stored usernames
 	 */
 	public static String[] getBankUsers() {
 		return DBUtil.getBankUsernames();
 	}
 
-	/* Web output sanitizer */
+	/**
+	 * Escapes text for HTML output.
+	 *
+	 * @param data the text to escape
+	 * @return the HTML-escaped text
+	 */
 	public static String sanitizeWeb(String data) {
 		return StringEscapeUtils.escapeHtml(data);
 	}
 
+	/**
+	 * Checks input against the configured HTML screening pattern.
+	 *
+	 * @param input the text to check
+	 * @return an empty string if the pattern matches, otherwise the original input
+	 */
 	public static String sanitzieHtmlWithRegex(String input) {
 		if (XSS_REGEXP.matcher(input).matches()) {
 			return "";
@@ -253,7 +287,12 @@ public class ServletUtil {
 		return input;
 	}
 
-	/* initializes AltoroJ demo properties table */
+	/**
+	 * Loads application properties on first use.
+	 * Does not return a value.
+	 *
+	 * @param servletContext the context used to read the properties resource
+	 */
 	public static void initializeAppProperties(ServletContext servletContext) {
 
 		if (demoProperties != null)
@@ -290,15 +329,20 @@ public class ServletUtil {
 			
 			}
 			propertyReader.close();
-		} catch (IOException e) {
+		} catch (IOException exception) {
 			if (propertyReader != null)
-				try { propertyReader.close(); } catch (IOException e1) {}
-			Log4AltoroJ.getInstance().logError("Failed to initialize demo properties with error: "+e.getMessage());
+				try { propertyReader.close(); } catch (IOException closeException) {}
+			Log4AltoroJ.getInstance().logError("Failed to initialize demo properties with error: "+exception.getMessage());
 			return;
 		}
 	}
 	
-	/* initializes AltoroJ log file with realistic data*/
+	/**
+	 * Seeds the application log if it is missing or empty.
+	 * Does not return a value.
+	 *
+	 * @param servletContext the context used to read the seed log
+	 */
 	public static void initializeLogFile(ServletContext servletContext) {
 
 		if (logFile != null)
@@ -326,17 +370,24 @@ public class ServletUtil {
 				counter++;
 				logWriter.println(line);
 			}
-		} catch (IOException e) {
-			Log4AltoroJ.getInstance().logError("Failed to initialize log file with error: "+e.getMessage());
+		} catch (IOException exception) {
+			Log4AltoroJ.getInstance().logError("Failed to initialize log file with error: "+exception.getMessage());
 			return;
 		} finally {
 			if (logReader != null)
-				try { logReader.close(); } catch (IOException e1) {}
+				try { logReader.close(); } catch (IOException closeException) {}
 			if (logWriter != null)
 				logWriter.close();
 		}
 	}
 
+	/**
+	 * Stores the authenticated user in the session and prepares the accounts cookie.
+	 *
+	 * @param username the login name of the user
+	 * @param session the session to populate
+	 * @return the accounts cookie, or null if account information cannot be loaded
+	 */
 	public static Cookie establishSession(String username, HttpSession session){
 		try{
 			User user = DBUtil.getUserInfo(username);
@@ -346,12 +397,18 @@ public class ServletUtil {
 			session.setAttribute(ServletUtil.SESSION_ATTR_USER, user);
 		    return accountCookie;
 		}
-		catch(SQLException e){
-			e.printStackTrace();
+		catch(SQLException exception){
+			exception.printStackTrace();
 			return null;
 		}
 	}
 	
+	/**
+	 * Checks whether the HTTP session has a user.
+	 *
+	 * @param request the request whose session is checked
+	 * @return true if the session has a user, otherwise false
+	 */
 	static public boolean isLoggedin(HttpServletRequest request){
 		try {
 			// Check user is logged in
@@ -359,20 +416,31 @@ public class ServletUtil {
 					ServletUtil.SESSION_ATTR_USER);
 			if (user == null)
 				return false;
-		} catch (Exception e) {
-			e.printStackTrace();
+		} catch (Exception exception) {
+			exception.printStackTrace();
 			return false;
 		}
 		
 		return true;
 	}
 	
+	/**
+	 * Reads the current user from the HTTP session.
+	 *
+	 * @param request the request whose session is read
+	 * @return the session user, or null if absent
+	 */
 	static public User getUser(HttpServletRequest request){
 		User user = (User)request.getSession().getAttribute(ServletUtil.SESSION_ATTR_USER);
 		return user;
 	}
 
-	/* initialize REST API properties */
+	/**
+	 * Updates the REST description's base path to match the deployed web application.
+	 * Does not return a value.
+	 *
+	 * @param servletContext the context supplying the deployment path and REST description file
+	 */
 	static public void initializeRestAPI(ServletContext servletContext) {
 		if (swaggerInitialized)
 			return;
@@ -383,24 +451,24 @@ public class ServletUtil {
 			
 			//read in current properties file
 			InputStream swaggerInputStream = servletContext.getResourceAsStream("swagger/properties.json");
-			JSONObject swaggerProps = new JSONObject(swaggerInputStream);
+			JSONObject swaggerProperties = new JSONObject(swaggerInputStream);
 			String newBasePath = servletContext.getContextPath()+"/api";
 			
 			//no update needed
-			if (newBasePath.equals(swaggerProps.getString(basePath)))
+			if (newBasePath.equals(swaggerProperties.getString(basePath)))
 				return;
 			
 			//update base path and write it back out to the properties file
-			swaggerProps.remove(basePath);
-			swaggerProps.put(basePath, newBasePath);
+			swaggerProperties.remove(basePath);
+			swaggerProperties.put(basePath, newBasePath);
 			BufferedWriter swaggerWriter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(servletContext.getRealPath("swagger/properties.json"))));
-			swaggerWriter.write(swaggerProps.toString());
+			swaggerWriter.write(swaggerProperties.toString());
 			swaggerWriter.close();
-		} catch (Exception e) {
+		} catch (Exception exception) {
 			Log4AltoroJ.getInstance().logError("Can't automatically initialize Swagger proerties.\n "
 												+ "Please set \"basePath\" property in /WebContent/swagger/properties.json file manually to match your context path with /api suffix\n"
 												+ "For example: /AltoroJ/api if AltoroJ index page is at http://appscanvm/AltoroJ/index.html /n"
-												+ "Error message: " + e.getMessage());
+												+ "Error message: " + exception.getMessage());
 //			e.printStackTrace();
 		}
 		

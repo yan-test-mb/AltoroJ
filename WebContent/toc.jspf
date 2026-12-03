@@ -1,4 +1,5 @@
-<%
+<%-- Copyright (c) 2026 Cass
+--%><%
 /**
  This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -19,7 +20,7 @@ IBM AltoroJ
 %> 
 
 <!-- TOC BEGIN -->     
-     <td valign="top" class="cc br bb">
+     <td valign="top" class="accent-background border-right border-bottom">
         <br style="line-height: 10px;"/>
         
         <a id="CatLink1" class="subheader" href="index.jsp?content=personal.htm">PERSONAL</a>

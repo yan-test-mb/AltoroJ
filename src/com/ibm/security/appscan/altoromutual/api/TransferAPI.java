@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.api;
 
 import javax.servlet.http.HttpServletRequest;
@@ -14,25 +15,32 @@ import com.ibm.security.appscan.altoromutual.util.OperationsUtil;
 @Path("transfer")
 public class TransferAPI extends AltoroAPI {
 	
+	/**
+	 * Processes a transfer between accounts.
+	 *
+	 * @param requestBody the JSON body containing fromAccount, toAccount, and transferAmount
+	 * @param request the HTTP request identifying the user
+	 * @return a success or error response
+	 */
 	@POST
-	public Response trasnfer(String bodyJSON,
+	public Response trasnfer(String requestBody,
 			@Context HttpServletRequest request) {
 		
-		JSONObject myJson = new JSONObject();
-		Long creditActId;
+		JSONObject responseJson = new JSONObject();
+		Long creditAccountId;
 		Long fromAccount;
 		double amount;
 		String message;
 		
 		try {
-			myJson =new JSONObject(bodyJSON);
+			responseJson =new JSONObject(requestBody);
 			//Get the transaction parameters
-			creditActId = Long.parseLong(myJson.get("toAccount").toString());
-			fromAccount = Long.parseLong(myJson.get("fromAccount").toString());
-			amount = Double.parseDouble(myJson.get("transferAmount").toString());
-			message = OperationsUtil.doApiTransfer(request,creditActId,fromAccount,amount);
-		} catch (JSONException e) {
-			return Response.status(Response.Status.BAD_REQUEST).entity("An error has occurred: " + e.getLocalizedMessage()).build();
+			creditAccountId = Long.parseLong(responseJson.get("toAccount").toString());
+			fromAccount = Long.parseLong(responseJson.get("fromAccount").toString());
+			amount = Double.parseDouble(responseJson.get("transferAmount").toString());
+			message = OperationsUtil.doApiTransfer(request,creditAccountId,fromAccount,amount);
+		} catch (JSONException exception) {
+			return Response.status(Response.Status.BAD_REQUEST).entity("An error has occurred: " + exception.getLocalizedMessage()).build();
 		}
 			
 		if(message.startsWith("ERROR")){

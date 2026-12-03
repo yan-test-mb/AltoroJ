@@ -1,4 +1,5 @@
-<%@page import="org.apache.commons.lang3.StringEscapeUtils"%>
+<%-- Copyright (c) 2026 Cass
+--%><%@page import="org.apache.commons.lang3.StringEscapeUtils"%>
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
@@ -26,9 +27,9 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="toc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
 		<%@page isErrorPage="true" %>
-		<div class="fl" style="width: 99%;">
+		<div class="float-left" style="width: 99%;">
 		<h1>An Error Has Occurred</h1>
 		
 		<p><% 

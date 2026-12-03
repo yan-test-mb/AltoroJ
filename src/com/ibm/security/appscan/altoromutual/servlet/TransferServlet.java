@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
  This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -39,9 +40,9 @@ public class TransferServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
 	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		doPost(req, resp);
+		doPost(request, response);
 	}
 	
 	/**
@@ -56,11 +57,11 @@ public class TransferServlet extends HttpServlet {
 			return ;
 		}
 		String accountIdString = request.getParameter("fromAccount");
-		long creditActId = Long.parseLong(request.getParameter("toAccount"));
+		long creditAccountId = Long.parseLong(request.getParameter("toAccount"));
 		double amount = Double.valueOf(request.getParameter("transferAmount"));
 		
 		
-		String message = OperationsUtil.doServletTransfer(request,creditActId,accountIdString,amount);
+		String message = OperationsUtil.doServletTransfer(request,creditAccountId,accountIdString,amount);
 		
 		RequestDispatcher dispatcher = request.getRequestDispatcher("transfer.jsp");
 		request.setAttribute("message", message);

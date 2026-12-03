@@ -1,4 +1,5 @@
-<%@page import="com.ibm.security.appscan.altoromutual.model.Transaction"%>
+<%-- Copyright (c) 2026 Cass
+--%><%@page import="com.ibm.security.appscan.altoromutual.model.Transaction"%>
 <%@page import="com.ibm.security.appscan.altoromutual.util.DBUtil"%>
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
@@ -27,22 +28,22 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="membertoc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
 		<%@page import="com.ibm.security.appscan.altoromutual.model.Account"%>
 		<%@page import="java.text.SimpleDateFormat"%>
 		<%@page import="java.text.NumberFormat"%>
 		<%@page import="java.text.DecimalFormat"%>
-		<%@page import="java.util.ArrayList"%><div class="fl" style="width: 99%;">
+		<%@page import="java.util.ArrayList"%><div class="float-left" style="width: 99%;">
 		
 		<%
 					com.ibm.security.appscan.altoromutual.model.User user = (com.ibm.security.appscan.altoromutual.model.User)request.getSession().getAttribute("user"); 
 					ArrayList<Account> accounts = new ArrayList<Account>();
-					java.lang.String paramName = request.getParameter("acctId");
-					String accountName = paramName;
+					java.lang.String requestedAccount = request.getParameter("acctId");
+					String accountName = requestedAccount;
 													
 					for (Account account: user.getAccounts()){
 						
-						if (!String.valueOf(account.getAccountId()).equals(paramName))
+						if (!String.valueOf(account.getAccountId()).equals(requestedAccount))
 							accounts.add(account);
 						else {
 							accounts.add(0, account);
@@ -71,9 +72,9 @@ IBM AltoroJ
 								for (Account account: accounts){
 									out.println("<option value=\""+account.getAccountId()+"\">" + account.getAccountId() + " " + account.getAccountName() + "</option>");
 								}
-								double dblBalance = Account.getAccount(paramName).getBalance();
-								String format = (dblBalance<1)?"$0.00":"$.00";
-								String balance = new DecimalFormat(format).format(dblBalance);
+								double unformattedBalance = Account.getAccount(requestedAccount).getBalance();
+								String format = (unformattedBalance<1)?"$0.00":"$.00";
+								String balance = new DecimalFormat(format).format(unformattedBalance);
 							%>
 						</select>
 		           		<input type="submit" id="btnGetAccount" Value="Select Account">
@@ -101,11 +102,11 @@ IBM AltoroJ
 		    <td>
 		      <br><b>10 Most Recent Transactions</b><table border=1 cellpadding=2 cellspacing=0 width='590'><tr><th bgcolor=#cccccc width=100>Date </th><th width=290>Description</th><th width=100>Amount</th></tr></table><DIV ID='recent' STYLE='overflow: hidden; overflow-y: scroll; width:590px; height: 152px; padding:0px; margin: 0px' ><table border=1 cellpadding=2 cellspacing=0 width='574'>
 		      <%
-		      Transaction[] transactions = DBUtil.getTransactions(null, null, new Account[]{DBUtil.getAccount(Long.valueOf(paramName))}, 10);
+		      Transaction[] transactions = DBUtil.getTransactions(null, null, new Account[]{DBUtil.getAccount(Long.valueOf(requestedAccount))}, 10);
 				for (Transaction transaction: transactions){		      
-			   		double dblAmt = transaction.getAmount();
-					String dollarFormat = (dblAmt<1)?"$0.00":"$.00";
-					String amount = new DecimalFormat(dollarFormat).format(dblAmt);
+                                        double unformattedAmount = transaction.getAmount();
+					String dollarFormat = (unformattedAmount<1)?"$0.00":"$.00";
+					String amount = new DecimalFormat(dollarFormat).format(unformattedAmount);
 					String date = new SimpleDateFormat("yyyy-MM-dd").format(transaction.getDate());
 		      %>
 		      <tr><td width=99><%=date%></td><td width=292><%=transaction.getTransactionType()%></td><td width=84 align=right><%=amount%></td></tr>

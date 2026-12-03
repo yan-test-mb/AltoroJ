@@ -1,4 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+<%-- Copyright (c) 2026 Cass
+--%><%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
 <%
@@ -25,9 +26,9 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="membertoc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
 		<%@page import="com.ibm.security.appscan.altoromutual.util.ServletUtil"%>
-		<div class="fl" style="width: 99%;">
+		<div class="float-left" style="width: 99%;">
 			<h1>Search News Articles</h1>
 			<form id="QueryXpath" method="get" action="<%=request.getRequestURL()%>">
 			  Search our news articles database

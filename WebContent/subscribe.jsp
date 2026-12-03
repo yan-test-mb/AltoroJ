@@ -1,4 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+<%-- Copyright (c) 2026 Cass
+--%><%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
 <%
@@ -25,8 +26,8 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="toc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
-		<div class="fl" style="width: 99%;">
+    <td valign="top" colspan="3" class="border-bottom">
+		<div class="float-left" style="width: 99%;">
 
 			<h1>Subscribe</h1>
 			
@@ -58,23 +59,29 @@ IBM AltoroJ
 			</form>
 			
 			<script>
-			function confirmEmail(sEmail) {
-			  var msg = null;
-			  if (sEmail != "") {
+			/**
+			 * Checks the subscription email address.
+			 *
+			 * @param {string} emailAddress The address entered by the subscriber.
+			 * @returns {boolean} Whether the address can be submitted.
+			 */
+			function confirmEmail(emailAddress) {
+			  var errorMessage = null;
+			  if (emailAddress != "") {
 			    var emailFilter=/^[\w\d\.\%-]+@[\w\d\.\%-]+\.\w{2,4}$/;
-			    if (!(emailFilter.test(sEmail))) {
-			      var illegalChars= /[^\w\d\.\%\-@]/;
-			      if (sEmail.match(illegalChars)) {
-			          msg = "Your email can only contain alphanumeric\ncharacters and the following:  @.%-\n\n";
+			    if (!(emailFilter.test(emailAddress))) {
+			      var disallowedCharacters= /[^\w\d\.\%\-@]/;
+			      if (emailAddress.match(disallowedCharacters)) {
+			          errorMessage = "Your email can only contain alphanumeric\ncharacters and the following:  @.%-\n\n";
 			      } else {
-			        msg = "Your email address does not appear to be valid. Please try again.\n\n";
+			        errorMessage = "Your email address does not appear to be valid. Please try again.\n\n";
 			      }
 			    }
 			  } else {
-			    msg = "Please enter an email address.\n\n";
+			    errorMessage = "Please enter an email address.\n\n";
 			  }
-			  if (msg != null) {
-			      alert(msg);
+			  if (errorMessage != null) {
+			      alert(errorMessage);
 			      return false;
 			  } else {
 			      return true;

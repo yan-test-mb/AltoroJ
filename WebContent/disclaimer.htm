@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Cass -->
 <html>
 <head>
   <title>Altoro Mutual: Link Disclaimer</title>
@@ -9,30 +10,40 @@
   </style>
   <script>
 
-    function go() {
-	    var iPos = document.URL.indexOf("url=")+4;
-    	var sDst = document.URL.substring(iPos,document.URL.length); 
+    /**
+     * Navigates to the destination in the current URL.
+     *
+     * @returns {void} Does not return a value.
+     */
+    function continueToDestination() {
+	    var destinationStart = document.URL.indexOf("url=")+4;
+        var destinationUrl = document.URL.substring(destinationStart,document.URL.length);
         if (window.opener) {
-      		window.opener.location.href = sDst;
-      		cl();
+                window.opener.location.href = destinationUrl;
+                closeDisclaimer();
         } else {
-        	window.location.href = sDst;
+                window.location.href = destinationUrl;
         }
     }
 
-    function cl() {
+    /**
+     * Closes the disclaimer window.
+     *
+     * @returns {void} Does not return a value.
+     */
+    function closeDisclaimer() {
       window.close();
     }
 
-    var iPos = document.URL.indexOf("url=")+4;
-  	var sDst = document.URL.substring(iPos,document.URL.length);
+    var destinationStart = document.URL.indexOf("url=")+4;
+        var destinationUrl = document.URL.substring(destinationStart,document.URL.length);
     // if redirection is in the application's domain, don't ask for authorization
-	if ( sDst.indexOf("http") == 0 && sDst.indexOf(document.location.hostname) != -1 ) {
+	if ( destinationUrl.indexOf("http") == 0 && destinationUrl.indexOf(document.location.hostname) != -1 ) {
 		if (window.opener) {
-      		window.opener.location.href = "http" + sDst.substring(4);
-      		cl();
+                window.opener.location.href = "http" + destinationUrl.substring(4);
+                closeDisclaimer();
         } else {
-        	window.location.href = "http" + sDst.substring(4);
+                window.location.href = "http" + destinationUrl.substring(4);
         }
 	}
 
@@ -47,15 +58,15 @@
       <td>
         <p>This hyperlink allows you to access a third party website:
         <br /><br />
-        <b><script>document.write(encodeURI(sDst));</script></b>
+        <b><script>document.write(encodeURI(destinationUrl));</script></b>
         <br /><br />
         Please read the privacy policy of the linked website, which
         may differ from the privacy policy of the Altoro Mutual website.
         <br /><br />
         Click OK to continue or Cancel to remain on altoromutual.com.
         </p>
-        <a href="#" onclick="go();return false;"><img src="images/ok.gif" id="ok" alt="ok" border="0"></a>
-        <a href="#" onclick="cl();return false;"><img src="images/cancel.gif" id="cancel" alt="cancel" border="0"></a>
+        <a href="#" onclick="continueToDestination();return false;"><img src="images/ok.gif" id="ok" alt="ok" border="0"></a>
+        <a href="#" onclick="closeDisclaimer();return false;"><img src="images/cancel.gif" id="cancel" alt="cancel" border="0"></a>
       </td>
     </tr>
   </table>

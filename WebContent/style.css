@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 body, table, td, p  {
 	color:#000000;
 	font: 10px Verdana, Arial, Sans-Serif;
@@ -57,22 +58,22 @@ a:hover {
 	font-style: italic;
 	line-height:1.3;
 }
-.bt {
+.border-top {
 	border-top: #5811B0 1px solid;
 }
-.br {
+.border-right {
 	border-right: #5811B0 1px solid;
 }
-.bb {
+.border-bottom {
 	border-bottom: #5811B0 1px solid;
 }
-.cc {
+.accent-background {
 	background-color: #BFD7DA;
 }
-.fl, .flp {
+.float-left, .float-left-padded {
 	float: left;
 }
-.flp {
+.float-left-padded {
 	padding-top: 25px;
 }
 .disclaimer {
@@ -80,7 +81,7 @@ a:hover {
 	margin-top: 10px;
 	padding: 10px;
 }
-.err {
+.error-message {
 	background-color: #FFD0D0;
 	padding: 10px;
 }

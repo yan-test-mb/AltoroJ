@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
  This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -76,9 +77,9 @@ public class DBUtil {
 				Context initialContext = new InitialContext();
 				Context environmentContext = (Context) initialContext.lookup("java:comp/env");
 				dataSource = (DataSource)environmentContext.lookup(dataSourceName.trim());
-			} catch (Exception e) {
-				e.printStackTrace();
-				Log4AltoroJ.getInstance().logError(e.getMessage());		
+			} catch (Exception exception) {
+				exception.printStackTrace();
+                                Log4AltoroJ.getInstance().logError(exception.getMessage());
 			}
 			
 		/* Initialize connection to the integrated Apache Derby DB*/	
@@ -89,9 +90,9 @@ public class DBUtil {
 			try {
 				//load JDBC driver
 				Class.forName(DRIVER).newInstance();
-			} catch (Exception e) {
-				Log4AltoroJ.getInstance().logError(e.getMessage());
-				e.printStackTrace();
+			} catch (Exception exception) {
+				Log4AltoroJ.getInstance().logError(exception.getMessage());
+				exception.printStackTrace();
 			}
 		}
 	}
@@ -121,14 +122,14 @@ public class DBUtil {
 				if (ServletUtil.isAppPropertyTrue("database.reinitializeOnStart")){
 					instance.initDB();
 				}
-			} catch (SQLException e){
+			} catch (SQLException exception){
 				//if database does not exist, create it an initialize it
-				if (e.getErrorCode() == 40000){
+				if (exception.getErrorCode() == 40000){
 					instance.connection = DriverManager.getConnection(PROTOCOL+"altoro;create=true");
 					instance.initDB();
 				//otherwise pass along the exception
 				} else {
-					throw e;
+					throw exception;
 				}
 			}
 
@@ -149,7 +150,7 @@ public class DBUtil {
 			statement.execute("DROP TABLE ACCOUNTS");
 			statement.execute("DROP TABLE TRANSACTIONS");
 			statement.execute("DROP TABLE FEEDBACK");
-		} catch (SQLException e) {
+		} catch (SQLException exception) {
 			// not a problem
 		}
 		
@@ -167,8 +168,10 @@ public class DBUtil {
 	}
 
 	/**
-	 * Retrieve feedback details
-	 * @param feedbackId specific feedback ID to retrieve or Feedback.FEEDBACK_ALL to retrieve all stored feedback submissions
+	 * Loads stored feedback submissions.
+	 *
+	 * @param feedbackId the feedback ID to retrieve, or {@link Feedback#FEEDBACK_ALL} for all submissions
+	 * @return the retrieved feedback records
 	 */
 	public static ArrayList<Feedback> getFeedback (long feedbackId){
 		ArrayList<Feedback> feedbackList = new ArrayList<Feedback>();
@@ -190,12 +193,12 @@ public class DBUtil {
 				String email = resultSet.getString("EMAIL");
 				String subject = resultSet.getString("SUBJECT");
 				String message = resultSet.getString("COMMENTS");
-				long id = resultSet.getLong("FEEDBACK_ID");
-				Feedback feedback = new Feedback(id, name, email, subject, message);
+				long storedFeedbackId = resultSet.getLong("FEEDBACK_ID");
+				Feedback feedback = new Feedback(storedFeedbackId, name, email, subject, message);
 				feedbackList.add(feedback);
 			}
-		} catch (SQLException e) {
-			Log4AltoroJ.getInstance().logError("Error retrieving feedback: " + e.getMessage());
+		} catch (SQLException exception) {
+			Log4AltoroJ.getInstance().logError("Error retrieving feedback: " + exception.getMessage());
 		}
 		
 		return feedbackList;
@@ -203,11 +206,12 @@ public class DBUtil {
 	
 	
 	/**
-	 * Authenticate user
-	 * @param user user name
-	 * @param password password
-	 * @return true if valid user, false otherwise
-	 * @throws SQLException
+	 * Checks whether the supplied credentials are accepted.
+	 *
+	 * @param user the username to check
+	 * @param password the supplied password
+	 * @return true if the credentials are accepted, otherwise false
+	 * @throws SQLException if the database lookup fails
 	 */
 	public static boolean isValidUser(String user, String password) throws SQLException{
 		if (user == null || password == null || user.trim().length() == 0 || password.trim().length() == 0)
@@ -233,10 +237,11 @@ public class DBUtil {
 	
 
 	/**
-	 * Get user information
-	 * @param username
-	 * @return user information
-	 * @throws SQLException
+	 * Loads a bank user's profile.
+	 *
+	 * @param username the username to look up
+	 * @return the user record, or null for a blank or unknown username
+	 * @throws SQLException if the database lookup fails
 	 */
 	public static User getUserInfo(String username) throws SQLException{
 		if (username == null || username.trim().length() == 0)
@@ -267,10 +272,11 @@ public class DBUtil {
 	}
 
 	/**
-	 * Get all accounts for the specified user
-	 * @param username
-	 * @return
-	 * @throws SQLException
+	 * Loads accounts for a bank user.
+	 *
+	 * @param username the owner of the accounts
+	 * @return the user's account records, or null for a blank username
+	 * @throws SQLException if the database lookup fails
 	 */
 	public static Account[] getAccounts(String username) throws SQLException{
 		if (username == null || username.trim().length() == 0)
@@ -293,14 +299,15 @@ public class DBUtil {
 	}
 
 	/**
-	 * Transfer funds between specified accounts
-	 * @param username
-	 * @param creditActId
-	 * @param debitActId
-	 * @param amount
-	 * @return
+	 * Records a funds transfer between two accounts.
+	 *
+	 * @param username the user making the transfer
+	 * @param creditAccountId the destination account number
+	 * @param debitAccountId the source account number
+	 * @param amount the amount to transfer
+	 * @return null on success, or an error message
 	 */
-	public static String transferFunds(String username, long creditActId, long debitActId, double amount) {
+	public static String transferFunds(String username, long creditAccountId, long debitAccountId, double amount) {
 				
 		try {
 			
@@ -309,8 +316,8 @@ public class DBUtil {
 			Connection connection = getConnection();
 			Statement statement = connection.createStatement();
 
-			Account debitAccount = Account.getAccount(debitActId);
-			Account creditAccount = Account.getAccount(creditActId);
+			Account debitAccount = Account.getAccount(debitAccountId);
+			Account creditAccount = Account.getAccount(creditAccountId);
 
 			if (debitAccount == null){
 				return "Originating account is invalid";
@@ -324,7 +331,7 @@ public class DBUtil {
 			//in real life we would want to do these updates and transaction entry creation
 			//as one atomic operation
 			
-			long userCC = user.getCreditCardNumber();
+			long creditCardNumber = user.getCreditCardNumber();
 			
 			/* this is the account that the payment will be made from, thus negative amount!*/
 			double debitAmount = -amount; 
@@ -333,23 +340,23 @@ public class DBUtil {
 			
 			/* Credit card account balance is the amount owed, not amount owned 
 			 * (reverse of other accounts). Therefore we have to process balances differently*/
-			if (debitAccount.getAccountId() == userCC)
+			if (debitAccount.getAccountId() == creditCardNumber)
 				debitAmount = -debitAmount;
 		
 			//create transaction record
-			statement.execute("INSERT INTO TRANSACTIONS (ACCOUNTID, DATE, TYPE, AMOUNT) VALUES ("+debitAccount.getAccountId()+",'"+date+"',"+((debitAccount.getAccountId() == userCC)?"'Cash Advance'":"'Withdrawal'")+","+debitAmount+")," +
-					  "("+creditAccount.getAccountId()+",'"+date+"',"+((creditAccount.getAccountId() == userCC)?"'Payment'":"'Deposit'")+","+creditAmount+")"); 	
+			statement.execute("INSERT INTO TRANSACTIONS (ACCOUNTID, DATE, TYPE, AMOUNT) VALUES ("+debitAccount.getAccountId()+",'"+date+"',"+((debitAccount.getAccountId() == creditCardNumber)?"'Cash Advance'":"'Withdrawal'")+","+debitAmount+")," +
+                                          "("+creditAccount.getAccountId()+",'"+date+"',"+((creditAccount.getAccountId() == creditCardNumber)?"'Payment'":"'Deposit'")+","+creditAmount+")");
 
 			Log4AltoroJ.getInstance().logTransaction(debitAccount.getAccountId()+" - "+ debitAccount.getAccountName(), creditAccount.getAccountId()+" - "+ creditAccount.getAccountName(), amount);
 			
-			if (creditAccount.getAccountId() == userCC)
+			if (creditAccount.getAccountId() == creditCardNumber)
 				 creditAmount = -creditAmount;
 			
 			//add cash advance fee since the money transfer was made from the credit card 
-			if (debitAccount.getAccountId() == userCC){
+			if (debitAccount.getAccountId() == creditCardNumber){
 				statement.execute("INSERT INTO TRANSACTIONS (ACCOUNTID, DATE, TYPE, AMOUNT) VALUES ("+debitAccount.getAccountId()+",'"+date+"','Cash Advance Fee',"+CASH_ADVANCE_FEE+")");
 				debitAmount += CASH_ADVANCE_FEE;
-				Log4AltoroJ.getInstance().logTransaction(String.valueOf(userCC), "N/A", CASH_ADVANCE_FEE);
+				Log4AltoroJ.getInstance().logTransaction(String.valueOf(creditCardNumber), "N/A", CASH_ADVANCE_FEE);
 			}
 						
 			//update account balances
@@ -358,19 +365,20 @@ public class DBUtil {
 			
 			return null;
 			
-		} catch (SQLException e) {
+		} catch (SQLException exception) {
 			return "Transaction failed. Please try again later.";
 		}
 	}
 
 
 	/**
-	 * Get transaction information for the specified accounts in the date range (non-inclusive of the dates)
-	 * @param startDate
-	 * @param endDate
-	 * @param accounts
-	 * @param rowCount
-	 * @return
+	 * Loads transactions by account and optional date bounds.
+	 *
+	 * @param startDate the optional lower date bound
+	 * @param endDate the optional upper date bound
+	 * @param accounts the accounts to query
+	 * @param rowCount the maximum number of results to collect, or zero for no limit
+	 * @return the matching transactions, or null if no accounts were supplied
 	 */
 	public static Transaction[] getTransactions(String startDate, String endDate, Account[] accounts, int rowCount) throws SQLException {
 		
@@ -385,10 +393,10 @@ public class DBUtil {
 			if (rowCount > 0)
 				statement.setMaxRows(rowCount);
 
-			StringBuffer acctIds = new StringBuffer();
-			acctIds.append("ACCOUNTID = " + accounts[0].getAccountId());
-			for (int i=1; i<accounts.length; i++){
-				acctIds.append(" OR ACCOUNTID = "+accounts[i].getAccountId());	
+			StringBuffer accountConditions = new StringBuffer();
+			accountConditions.append("ACCOUNTID = " + accounts[0].getAccountId());
+			for (int accountIndex=1; accountIndex<accounts.length; accountIndex++){
+                                accountConditions.append(" OR ACCOUNTID = "+accounts[accountIndex].getAccountId());
 			}
 			
 			String dateString = null;
@@ -401,31 +409,36 @@ public class DBUtil {
 				dateString = "DATE < '" + endDate + " 23:59:59'";
 			}
 			
-			String query = "SELECT * FROM TRANSACTIONS WHERE (" + acctIds.toString() + ") " + ((dateString==null)?"": "AND (" + dateString + ") ") + "ORDER BY DATE DESC" ;
+			String query = "SELECT * FROM TRANSACTIONS WHERE (" + accountConditions.toString() + ") " + ((dateString==null)?"": "AND (" + dateString + ") ") + "ORDER BY DATE DESC" ;
 			ResultSet resultSet = null;
 			
 			try {
 				resultSet = statement.executeQuery(query);
-			} catch (SQLException e){
-				int errorCode = e.getErrorCode();
+			} catch (SQLException exception){
+				int errorCode = exception.getErrorCode();
 				if (errorCode == 30000)
-					throw new SQLException("Date-time query must be in the format of yyyy-mm-dd HH:mm:ss", e);
+					throw new SQLException("Date-time query must be in the format of yyyy-mm-dd HH:mm:ss", exception);
 				
-				throw e;
+				throw exception;
 			}
 			ArrayList<Transaction> transactions = new ArrayList<Transaction>();
 			while (resultSet.next()){
-				int transId = resultSet.getInt("TRANSACTION_ID");
-				long actId = resultSet.getLong("ACCOUNTID");
+				int transactionId = resultSet.getInt("TRANSACTION_ID");
+				long accountId = resultSet.getLong("ACCOUNTID");
 				Timestamp date = resultSet.getTimestamp("DATE");
-				String desc = resultSet.getString("TYPE");
+				String transactionType = resultSet.getString("TYPE");
 				double amount = resultSet.getDouble("AMOUNT");
-				transactions.add(new Transaction(transId, actId, date, desc, amount));
+				transactions.add(new Transaction(transactionId, accountId, date, transactionType, amount));
 			}
 			
 			return transactions.toArray(new Transaction[transactions.size()]); 
 	}
 
+	/**
+	 * Lists the stored bank usernames.
+	 *
+	 * @return the usernames, or an empty array if the query fails
+	 */
 	public static String[] getBankUsernames() {
 		
 		try {
@@ -443,23 +456,29 @@ public class DBUtil {
 			}
 			
 			return users.toArray(new String[users.size()]);
-		} catch (SQLException e){
-			e.printStackTrace();
+		} catch (SQLException exception){
+			exception.printStackTrace();
 			return new String[0];
 		}
 	}
 	
-	public static Account getAccount(long accountNo) throws SQLException {
+	/**
+	 * Loads a bank account by number.
+	 *
+	 * @param accountNumber the account number to look up
+	 * @return the account record, or null if it is not found
+	 */
+	public static Account getAccount(long accountNumber) throws SQLException {
 
 		Connection connection = getConnection();
 		Statement statement = connection.createStatement();
-		ResultSet resultSet =statement.executeQuery("SELECT ACCOUNT_NAME, BALANCE FROM ACCOUNTS WHERE ACCOUNT_ID = "+ accountNo +" "); /* BAD - user input should always be sanitized */
+		ResultSet resultSet =statement.executeQuery("SELECT ACCOUNT_NAME, BALANCE FROM ACCOUNTS WHERE ACCOUNT_ID = "+ accountNumber +" "); /* BAD - user input should always be sanitized */
 
 		ArrayList<Account> accounts = new ArrayList<Account>(3);
 		while (resultSet.next()){
 			String name = resultSet.getString("ACCOUNT_NAME");
 			double balance = resultSet.getDouble("BALANCE"); 
-			Account newAccount = new Account(accountNo, name, balance);
+			Account newAccount = new Account(accountNumber, name, balance);
 			accounts.add(newAccount);
 		}
 		
@@ -469,67 +488,108 @@ public class DBUtil {
 		return accounts.get(0);
 	}
 
-	public static String addAccount(String username, String acctType) {
+	/**
+	 * Adds a new account with a zero balance.
+	 *
+	 * @param username the account owner
+	 * @param accountType the type used as the new account name
+	 * @return null on success, or an error message
+	 */
+	public static String addAccount(String username, String accountType) {
 		try {
 			Connection connection = getConnection();
 			Statement statement = connection.createStatement();
-			statement.execute("INSERT INTO ACCOUNTS (USERID,ACCOUNT_NAME,BALANCE) VALUES ('"+username+"','"+acctType+"', 0)");
+			statement.execute("INSERT INTO ACCOUNTS (USERID,ACCOUNT_NAME,BALANCE) VALUES ('"+username+"','"+accountType+"', 0)");
 			return null;
-		} catch (SQLException e){
-			return e.toString();
+		} catch (SQLException exception){
+			return exception.toString();
 		}
 	}
 	
-	public static String addSpecialUser(String username, String password, String firstname, String lastname) {
+	/**
+	 * Adds a special bank user.
+	 *
+	 * @param username the login name to create
+	 * @param password the password to store
+	 * @param firstName the user's given name
+	 * @param lastName the user's family name
+	 * @return null on success, or an error message
+	 */
+	public static String addSpecialUser(String username, String password, String firstName, String lastName) {
 		try {
 			Connection connection = getConnection();
 			Statement statement = connection.createStatement();
-			statement.execute("INSERT INTO SPECIAL_CUSTOMERS (USER_ID,PASSWORD,FIRST_NAME,LAST_NAME,ROLE) VALUES ('"+username+"','"+password+"', '"+firstname+"', '"+lastname+"','user')");
+			statement.execute("INSERT INTO SPECIAL_CUSTOMERS (USER_ID,PASSWORD,FIRST_NAME,LAST_NAME,ROLE) VALUES ('"+username+"','"+password+"', '"+firstName+"', '"+lastName+"','user')");
 			return null;
-		} catch (SQLException e){
-			return e.toString();
+		} catch (SQLException exception){
+			return exception.toString();
 			
 		}
 	}
 	
-	public static String addUser(String username, String password, String firstname, String lastname) {
+	/**
+	 * Adds a bank user.
+	 *
+	 * @param username the login name to create
+	 * @param password the password to store
+	 * @param firstName the user's given name
+	 * @param lastName the user's family name
+	 * @return null on success, or an error message
+	 */
+	public static String addUser(String username, String password, String firstName, String lastName) {
 		try {
 			Connection connection = getConnection();
 			Statement statement = connection.createStatement();
-			statement.execute("INSERT INTO PEOPLE (USER_ID,PASSWORD,FIRST_NAME,LAST_NAME,ROLE) VALUES ('"+username+"','"+password+"', '"+firstname+"', '"+lastname+"','user')");
+			statement.execute("INSERT INTO PEOPLE (USER_ID,PASSWORD,FIRST_NAME,LAST_NAME,ROLE) VALUES ('"+username+"','"+password+"', '"+firstName+"', '"+lastName+"','user')");
 			return null;
-		} catch (SQLException e){
-			return e.toString();
+		} catch (SQLException exception){
+			return exception.toString();
 			
 		}
 	}
 	
+	/**
+	 * Updates the password for a bank user.
+	 *
+	 * @param username the user to update
+	 * @param password the new password to store
+	 * @return null on success, or an error message
+	 */
 	public static String changePassword(String username, String password) {
 		try {
 			Connection connection = getConnection();
 			Statement statement = connection.createStatement();
 			statement.execute("UPDATE PEOPLE SET PASSWORD = '"+ password +"' WHERE USER_ID = '"+username+"'");
 			return null;
-		} catch (SQLException e){
-			return e.toString();
+		} catch (SQLException exception){
+			return exception.toString();
 			
 		}
 	}
 
 	
+	/**
+	 * Stores a feedback submission.
+	 *
+	 * @param name the submitter's name
+	 * @param email the submitter's email address
+	 * @param subject the feedback subject
+	 * @param comments the feedback message
+	 * @return the generated feedback ID, or -1 if unavailable
+	 */
 	public static long storeFeedback(String name, String email, String subject, String comments) {
 		try{ 
 			Connection connection = getConnection();
 			Statement statement = connection.createStatement();
 			statement.execute("INSERT INTO FEEDBACK (NAME,EMAIL,SUBJECT,COMMENTS) VALUES ('"+name+"', '"+email+"', '"+subject+"', '"+comments+"')", Statement.RETURN_GENERATED_KEYS);
-			ResultSet rs= statement.getGeneratedKeys();
-			long id = -1;
-			if (rs.next()){
-				id = rs.getLong(1);
+			ResultSet generatedKeys= statement.getGeneratedKeys();
+			long storedFeedbackId = -1;
+			if (generatedKeys.next()){
+				storedFeedbackId = generatedKeys.getLong(1);
 			}
-			return id;
-		} catch (SQLException e){
-			Log4AltoroJ.getInstance().logError(e.getMessage());
+			return storedFeedbackId;
+		} catch (SQLException exception){
+			Log4AltoroJ.getInstance().logError(exception.getMessage());
 			return -1;
 		}
 	}

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
  This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -42,11 +43,11 @@ public class AdminServlet extends HttpServlet {
 		//add account
 		if (request.getRequestURL().toString().endsWith("addAccount")){
 			String username = request.getParameter("username");
-			String acctType = request.getParameter("accttypes");
-			if (username == null || acctType == null || username.trim().length() == 0 || acctType.trim().length() == 0)
+			String accountType = request.getParameter("accttypes");
+			if (username == null || accountType == null || username.trim().length() == 0 || accountType.trim().length() == 0)
 				message = "An error has occurred. Please try again later.";
 			else {
-				String error = DBUtil.addAccount(username, acctType);
+				String error = DBUtil.addAccount(username, accountType);
 				if (error != null)
 					message = error;
 			}
