@@ -29,6 +29,7 @@ import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Locale;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -443,13 +444,13 @@ public class DBUtil {
 	}
 
 	private static Timestamp parseTransactionDate(String date, boolean endOfDay) throws SQLException {
-		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 		format.setLenient(false);
 		ParsePosition pos = new ParsePosition(0);
 		java.util.Date parsed = (date.length() == 10) ? format.parse(date, pos) : null;
 		if (parsed == null || pos.getIndex() != date.length())
 			throw new SQLException("Date must be in the format of yyyy-mm-dd");
-		Calendar cal = Calendar.getInstance();
+		Calendar cal = Calendar.getInstance(Locale.US);
 		cal.setTime(parsed);
 		if (endOfDay) { cal.set(Calendar.HOUR_OF_DAY, 23); cal.set(Calendar.MINUTE, 59); cal.set(Calendar.SECOND, 59); }
 		return new Timestamp(cal.getTimeInMillis());
