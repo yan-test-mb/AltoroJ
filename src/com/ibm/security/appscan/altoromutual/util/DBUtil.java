@@ -447,7 +447,7 @@ public class DBUtil {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 		format.setLenient(false);
 		ParsePosition pos = new ParsePosition(0);
-		java.util.Date parsed = (date.length() == 10) ? format.parse(date, pos) : null;
+		java.util.Date parsed = date.matches("\\d{4}-\\d{1,2}-\\d{1,2}") ? format.parse(date, pos) : null;
 		if (parsed == null || pos.getIndex() != date.length())
 			throw new SQLException("Date must be in the format of yyyy-mm-dd");
 		Calendar cal = Calendar.getInstance(Locale.US);
