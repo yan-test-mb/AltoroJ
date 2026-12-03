@@ -20,11 +20,15 @@ package com.ibm.security.appscan.altoromutual.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -373,39 +377,51 @@ public class DBUtil {
 	 * @return
 	 */
 	public static Transaction[] getTransactions(String startDate, String endDate, Account[] accounts, int rowCount) throws SQLException {
+
+		boolean hasStartDate = startDate != null && startDate.length() > 0;
+		boolean hasEndDate = endDate != null && endDate.length() > 0;
+		Timestamp startTimestamp = hasStartDate ? parseTransactionDate(startDate, false) : null;
+		Timestamp endTimestamp = hasEndDate ? parseTransactionDate(endDate, true) : null;
 		
 		if (accounts == null || accounts.length == 0)
 			return null;
 
 			Connection connection = getConnection();
 
-			
-			Statement statement = connection.createStatement();
-			
+			StringBuffer query = new StringBuffer("SELECT * FROM TRANSACTIONS WHERE (");
+			for (int i=0; i<accounts.length; i++){
+				if (i > 0)
+					query.append(" OR ");
+				query.append("ACCOUNTID = ?");
+			}
+			query.append(") ");
+
+			if (hasStartDate && hasEndDate)
+				query.append("AND (DATE BETWEEN ? AND ?) ");
+			else if (hasStartDate)
+				query.append("AND (DATE > ?) ");
+			else if (hasEndDate)
+				query.append("AND (DATE < ?) ");
+
+			query.append("ORDER BY DATE DESC");
+
+			PreparedStatement statement = connection.prepareStatement(query.toString());
+
 			if (rowCount > 0)
 				statement.setMaxRows(rowCount);
 
-			StringBuffer acctIds = new StringBuffer();
-			acctIds.append("ACCOUNTID = " + accounts[0].getAccountId());
-			for (int i=1; i<accounts.length; i++){
-				acctIds.append(" OR ACCOUNTID = "+accounts[i].getAccountId());	
-			}
-			
-			String dateString = null;
-			
-			if (startDate != null && startDate.length()>0 && endDate != null && endDate.length()>0){
-				dateString = "DATE BETWEEN '" + startDate + " 00:00:00' AND '" + endDate + " 23:59:59'";
-			} else if (startDate != null && startDate.length()>0){
-				dateString = "DATE > '" + startDate +" 00:00:00'";
-			} else if (endDate != null && endDate.length()>0){
-				dateString = "DATE < '" + endDate + " 23:59:59'";
-			}
-			
-			String query = "SELECT * FROM TRANSACTIONS WHERE (" + acctIds.toString() + ") " + ((dateString==null)?"": "AND (" + dateString + ") ") + "ORDER BY DATE DESC" ;
+			int parameterIndex = 1;
+			for (int i=0; i<accounts.length; i++)
+				statement.setLong(parameterIndex++, accounts[i].getAccountId());
+			if (hasStartDate)
+				statement.setTimestamp(parameterIndex++, startTimestamp);
+			if (hasEndDate)
+				statement.setTimestamp(parameterIndex, endTimestamp);
+
 			ResultSet resultSet = null;
 			
 			try {
-				resultSet = statement.executeQuery(query);
+				resultSet = statement.executeQuery();
 			} catch (SQLException e){
 				int errorCode = e.getErrorCode();
 				if (errorCode == 30000)
@@ -424,6 +440,19 @@ public class DBUtil {
 			}
 			
 			return transactions.toArray(new Transaction[transactions.size()]); 
+	}
+
+	private static Timestamp parseTransactionDate(String date, boolean endOfDay) throws SQLException {
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+		format.setLenient(false);
+		ParsePosition pos = new ParsePosition(0);
+		java.util.Date parsed = (date.length() == 10) ? format.parse(date, pos) : null;
+		if (parsed == null || pos.getIndex() != date.length())
+			throw new SQLException("Date must be in the format of yyyy-mm-dd");
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(parsed);
+		if (endOfDay) { cal.set(Calendar.HOUR_OF_DAY, 23); cal.set(Calendar.MINUTE, 59); cal.set(Calendar.SECOND, 59); }
+		return new Timestamp(cal.getTimeInMillis());
 	}
 
 	public static String[] getBankUsernames() {
