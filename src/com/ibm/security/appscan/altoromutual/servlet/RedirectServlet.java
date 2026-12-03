@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
 This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -37,7 +38,7 @@ public class RedirectServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
     /**
-     * @see HttpServlet#HttpServlet()
+     * Creates the servlet for redirects.
      */
     public RedirectServlet() {
         super();

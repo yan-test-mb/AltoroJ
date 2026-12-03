@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.api;
 
 import java.io.IOException;
@@ -17,9 +18,16 @@ import com.ibm.security.appscan.altoromutual.util.ServletUtil;
 @Path("/admin")
 public class AdminAPI extends AltoroAPI{
 	
+	/**
+	 * Processes a request to change an existing user's password.
+	 *
+	 * @param requestBody the JSON body containing username, password1, and password2
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a success or error response
+	 */
 	@POST
 	@Path("/changePassword")
-	public Response changePassword(String bodyJSON, @Context HttpServletRequest request) throws IOException{
+	public Response changePassword(String requestBody, @Context HttpServletRequest request) throws IOException{
 		JSONObject bodyJson= new JSONObject();
 		
 		//Don't really care if the user is admin or not - I think that's how it works in AltoroJ
@@ -29,13 +37,13 @@ public class AdminAPI extends AltoroAPI{
 		String password1;
 		String password2;
 		try {
-			bodyJson =new JSONObject(bodyJSON);
+			bodyJson =new JSONObject(requestBody);
 			
 			//Parse the body for the required parameters
 			username = bodyJson.get("username").toString();
 			password1 = bodyJson.get("password1").toString();
 			password2 = bodyJson.get("password2").toString();
-		} catch (JSONException e) {
+		} catch (JSONException exception) {
 			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("{\"Error\": \"Request is not in JSON format\"}").build();
 		}
 		
@@ -62,29 +70,36 @@ public class AdminAPI extends AltoroAPI{
 		return Response.status(Response.Status.OK).entity("{\"success\":\"Requested operation has completed successfully.\"}").type(MediaType.APPLICATION_JSON_TYPE).build();
 	}
 	
+	/**
+	 * Processes a request to add a bank user.
+	 *
+	 * @param requestBody the JSON body containing firstname, lastname, username, password1, and password2
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a success or error response
+	 */
 	@POST
 	@Path("/addUser")
-	public Response addUser(String bodyJSON, @Context HttpServletRequest request) throws IOException{
+	public Response addUser(String requestBody, @Context HttpServletRequest request) throws IOException{
 		JSONObject bodyJson= new JSONObject();
 		
 		//Checking if user is logged in
 		
-		String firstname;
-		String lastname;
+		String firstName;
+		String lastName;
 		String username;
 		String password1;
 		String password2;
 				
 		//Convert request to JSON
 		try {
-			bodyJson =new JSONObject(bodyJSON);
+			bodyJson =new JSONObject(requestBody);
 			//Parse the request for the required parameters
-			firstname = bodyJson.get("firstname").toString();
-			lastname = bodyJson.get("lastname").toString();
+			firstName = bodyJson.get("firstname").toString();
+			lastName = bodyJson.get("lastname").toString();
 			username = bodyJson.get("username").toString();
 			password1 = bodyJson.get("password1").toString();
 			password2 = bodyJson.get("password2").toString();
-		} catch (JSONException e) {
+		} catch (JSONException exception) {
 			return Response.status(Response.Status.BAD_REQUEST).entity("{\"Error\": \"Request is not in JSON format\"}").build();
 		}
 		
@@ -100,7 +115,7 @@ public class AdminAPI extends AltoroAPI{
 		String error = null;
 		
 		if (ServletUtil.getAppProperty("enableAdminFunctions").equalsIgnoreCase("true"))
-			error = DBUtil.addUser(username, password1, firstname, lastname);
+			error = DBUtil.addUser(username, password1, firstName, lastName);
 		
 		if (error != null)
 			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("{\"error\":\""+error+"\"}").build();

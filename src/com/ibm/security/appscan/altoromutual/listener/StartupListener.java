@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.listener;
 
 import javax.servlet.ServletContextEvent;
@@ -9,22 +10,34 @@ import com.ibm.security.appscan.altoromutual.util.ServletUtil;
 
 public class StartupListener implements ServletContextListener {
 
+	/**
+	 * Initializes application settings, logging, database access, and REST configuration.
+	 * Does not return a value.
+	 *
+	 * @param event the startup event containing the servlet context
+	 */
 	@Override
-	public void contextInitialized(ServletContextEvent sce) {
+	public void contextInitialized(ServletContextEvent event) {
 		try {
-		ServletUtil.initializeAppProperties(sce.getServletContext());
-		ServletUtil.initializeLogFile(sce.getServletContext());
+		ServletUtil.initializeAppProperties(event.getServletContext());
+		ServletUtil.initializeLogFile(event.getServletContext());
 		DBUtil.isValidUser("bogus", "user");
-		ServletUtil.initializeRestAPI(sce.getServletContext());
+		ServletUtil.initializeRestAPI(event.getServletContext());
 		System.out.println("AltoroJ initialized");
-		} catch (Exception e) {
-			Log4AltoroJ.getInstance().logError("Error during AltoroJ initialization:" + e.getMessage());
+		} catch (Exception exception) {
+			Log4AltoroJ.getInstance().logError("Error during AltoroJ initialization:" + exception.getMessage());
 //			e.printStackTrace();
 		}
 	}
 
+	/**
+	 * Receives the shutdown callback; no cleanup is needed.
+	 * Does not return a value.
+	 *
+	 * @param event the shutdown event containing the servlet context
+	 */
 	@Override
-	public void contextDestroyed(ServletContextEvent sce) {
+	public void contextDestroyed(ServletContextEvent event) {
 		// do nothing
 	}
 

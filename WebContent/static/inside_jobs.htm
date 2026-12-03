@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Cass -->
 <!-- Keywords:Altoro Mutual, careers, opportunities, jobs, management -->
 <script>
 
@@ -10,6 +11,11 @@ var jobs = {
 		"Sales":{"MortgageLendingAccountExecutive":"jobs/20061024.htm"}
 };
 
+/**
+ * Shows the job listing requested in the page URL.
+ *
+ * @returns {void} Does not return a value.
+ */
 function loadPage() {
 	if (document.location.hash == "#alljobs") {
 		document.location.hash = "";
@@ -18,31 +24,42 @@ function loadPage() {
 	/* check if job parameter exists */
 	var job = getParameter("job");
 	if (job && job.length > 0) {
-		var sp = job.split(':');
-		if (sp.length == 2 && jobs[sp[1]] && jobs[sp[1]] != "") {
+		var jobParts = job.split(':');
+		if (jobParts.length == 2 && jobs[jobParts[1]] && jobs[jobParts[1]] != "") {
 			/* check if job exists */
-			if (jobs[sp[1]][sp[0]] && jobs[sp[1]][sp[0]] != "") {
-				document.location.href = "index.jsp?content="+jobs[sp[1]][sp[0]];
+			if (jobs[jobParts[1]][jobParts[0]] && jobs[jobParts[1]][jobParts[0]] != "") {
+				document.location.href = "index.jsp?content="+jobs[jobParts[1]][jobParts[0]];
 			} else {
 				/* tell the user the job isn't open anymore */
-				document.write("<h2 style='color:#ff0000'>We're sorry, but it appears the position for " + sp[0] + " in group " + sp[1] + " is not open anymore</h2>");
+				document.write("<h2 style='color:#ff0000'>We're sorry, but it appears the position for " + jobParts[0] + " in group " + jobParts[1] + " is not open anymore</h2>");
 			}
 		}
 	}
 }
 
+/**
+ * Looks up a value in the current query string.
+ *
+ * @param {string} name The query parameter name.
+ * @returns {string} The matching raw value, or an empty string if absent.
+ */
 function getParameter(name) {
-	var searchStr = document.location.search.substring(1);
-	var params = searchStr.split('&');
-	for (var i=0; i < params.length; i++) {
-		nv = params[i].split('=');
-		if (nv.length == 2 && nv[0] == name) {
-			return nv[1];
+	var queryString = document.location.search.substring(1);
+	var queryParameters = queryString.split('&');
+	for (var parameterIndex=0; parameterIndex < queryParameters.length; parameterIndex++) {
+		parameterParts = queryParameters[parameterIndex].split('=');
+		if (parameterParts.length == 2 && parameterParts[0] == name) {
+			return parameterParts[1];
 		}
 	}
 	return "";
 }
 
+/**
+ * Marks the URL so returning to the page shows all jobs.
+ *
+ * @returns {void} Does not return a value.
+ */
 function sethash() {
 	document.location.hash = "alljobs";
 }
@@ -56,7 +73,7 @@ window.onload = loadPage;
 
 </script>
 
-<div class="fl" style="width: 99%;">
+<div class="float-left" style="width: 99%;">
 
 <h1>Current Job Openings</h1>
 
@@ -65,7 +82,7 @@ window.onload = loadPage;
 <hr /><br />
 
 <table>
-	<tr class="cc">
+	<tr class="accent-background">
 		<td><b>Group</b></td>
 		<td><b>Date Posted</b></td>
 		<td><b>Title</b></td>

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Cass
 build.commands=org.eclipse.jdt.core.javabuilder,org.eclipse.wst.common.project.facet.core.builder,org.eclipse.wst.validation.validationbuilder
 connection.arguments=
 connection.java.home=null

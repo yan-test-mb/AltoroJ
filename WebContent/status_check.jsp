@@ -1,4 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+<%-- Copyright (c) 2026 Cass
+--%><%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
 <%
@@ -25,7 +26,7 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="toc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
 		<jsp:include page="util/serverStatusCheck.html"/>
     </td>
 	

@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Cass -->
+
 # Importing AltoroJ into Eclipse from GitHub
 
 This is a short guide on setting up your environment to run AltoroJ inside Eclipse.

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
 This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -33,6 +34,15 @@ public class Transaction {
 	private double amount;
 	private Date date;
 	
+	/**
+	 * Creates a transaction record.
+	 *
+	 * @param transactionId the transaction's ID
+	 * @param accountId the associated account number
+	 * @param date the transaction date
+	 * @param transactionType the transaction type
+	 * @param amount the transaction amount
+	 */
 	public Transaction(int transactionId, long accountId, Date date, String transactionType, double amount) {
 		this.accountId = accountId;
 		this.amount = amount;
@@ -41,22 +51,47 @@ public class Transaction {
 		this.date = date;
 	}
 
+	/**
+	 * Gets the transaction ID.
+	 *
+	 * @return the transaction's ID
+	 */
 	public int getTransactionId() {
 		return transactionId;
 	}
 
+	/**
+	 * Gets the transaction's account number.
+	 *
+	 * @return the associated account number
+	 */
 	public long getAccountId() {
 		return accountId;
 	}
 
+	/**
+	 * Gets the type of transaction.
+	 *
+	 * @return the stored transaction type
+	 */
 	public String getTransactionType() {
 		return transactionType;
 	}
 
+	/**
+	 * Gets the transaction amount.
+	 *
+	 * @return the recorded amount
+	 */
 	public double getAmount() {
 		return amount;
 	}
 
+	/**
+	 * Gets the transaction date.
+	 *
+	 * @return the recorded date
+	 */
 	public Date getDate() {
 		return date;
 	}

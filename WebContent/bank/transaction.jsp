@@ -1,4 +1,5 @@
-<%@page import="java.text.SimpleDateFormat"%>
+<%-- Copyright (c) 2026 Cass
+--%><%@page import="java.text.SimpleDateFormat"%>
 <%@page import="java.text.DecimalFormat"%>
 <%@page import="java.sql.SQLException"%>
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
@@ -28,12 +29,12 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="membertoc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
     
 		<%@page import="java.util.Date"%>
 		<%@page import="com.ibm.security.appscan.altoromutual.model.Transaction"%>
 		
-		<div class="fl" style="width: 99%;">
+		<div class="float-left" style="width: 99%;">
 		
 	 	<%
 			 		com.ibm.security.appscan.altoromutual.model.User user = (com.ibm.security.appscan.altoromutual.model.User)request.getSession().getAttribute("user");
@@ -51,50 +52,64 @@ IBM AltoroJ
 		<h1>Recent Transactions</h1>
 		
 		<script type="text/javascript">
-			function confirminput(myform) {
+			/**
+			 * Validates the optional date filters.
+			 *
+			 * @param {HTMLFormElement} dateForm The form containing the start and end date fields.
+			 * @returns {boolean} Whether all supplied dates are valid.
+			 */
+			function confirminput(dateForm) {
 			
-				if (myform.startDate.value != ""){
+				if (dateForm.startDate.value != ""){
 					var valid = false;
-					var splitStrings = myform.startDate.value.split("-");
+					var splitStrings = dateForm.startDate.value.split("-");
 					if (splitStrings.length == 3) {
 						var year = parseInt(splitStrings[0]);
 						var month = parseInt((splitStrings[1].charAt(0)==0 && splitStrings[1].length == 2)?splitStrings[1].charAt(1):splitStrings[1]);
 						var day = parseInt((splitStrings[2].charAt(0)==0 && splitStrings[2].length == 2)?splitStrings[2].charAt(1):splitStrings[2]);
 
-						var validNums = !(isNaN(year) || isNaN(month) || isNaN(day));
+						var numericParts = !(isNaN(year) || isNaN(month) || isNaN(day));
 						
-						if (validNums)
+						if (numericParts)
 							valid = validateDate(month, day, year);
 					}
 			
 					if (!valid){
-						alert ("'After' date of " + myform.startDate.value + " is not valid.");
+						alert ("'After' date of " + dateForm.startDate.value + " is not valid.");
 						return false;
 					}
 				}
 			
-				if (myform.endDate.value != ""){
+				if (dateForm.endDate.value != ""){
 					var valid2 = false;
-					var splitStrings2 = myform.endDate.value.split("-");
+					var splitStrings2 = dateForm.endDate.value.split("-");
 					if (splitStrings2.length == 3) {
 						var year2 = parseInt(splitStrings2[0]);
 						var month2 = parseInt((splitStrings2[1].charAt(0)==0 && splitStrings2[1].length == 2)?splitStrings2[1].charAt(1):splitStrings2[1]);
 						var day2 = parseInt((splitStrings2[2].charAt(0)==0 && splitStrings2[2].length == 2)?splitStrings2[2].charAt(1):splitStrings2[2]);
 			
-						var validNums2 = !(isNaN(year2) || isNaN(month2) || isNaN(day2));
+						var numericEndDateParts = !(isNaN(year2) || isNaN(month2) || isNaN(day2));
 						
-						if (validNums2)
+						if (numericEndDateParts)
 							valid2 = validateDate(month2, day2, year2);
 					}
 					
 					if (!valid2){
-						alert ("'Before' date of " + myform.endDate.value + " is not valid.");
+						alert ("'Before' date of " + dateForm.endDate.value + " is not valid.");
 						return false;
 					}
 				}
 				return true;
 			}
 			
+			/**
+			 * Checks the components of a transaction filter date.
+			 *
+			 * @param {number} month The one-based month.
+			 * @param {number} day The day of the month.
+			 * @param {number} year The four-digit year.
+			 * @returns {boolean} Whether the components pass the calendar and date-range checks.
+			 */
 			function validateDate(month, day, year){
 				try {
 					var thisDate = new Date();
@@ -134,18 +149,18 @@ IBM AltoroJ
 			<tr style="color:White;background-color:#BFD7DA;font-weight:bold;">
 				<td>Transaction ID</td><td>Transaction Time</td><td>Account ID</td><td>Action</td><td>Amount</td>
 			</tr>
-			<% for (int i=0; i<transactions.length; i++){
+			<% for (int transactionIndex=0; transactionIndex<transactions.length; transactionIndex++){
 				//limit to 100 entries
-				if (i==100)
+				if (transactionIndex==100)
 					break;
 				
-				double dblAmt = transactions[i].getAmount();
-				String format = (dblAmt<1)?"$0.00":"$.00";
-				String amount = new DecimalFormat(format).format(dblAmt);
-				String date = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(transactions[i].getDate());
+				double unformattedAmount = transactions[transactionIndex].getAmount();
+				String format = (unformattedAmount<1)?"$0.00":"$.00";
+				String amount = new DecimalFormat(format).format(unformattedAmount);
+				String date = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(transactions[transactionIndex].getDate());
 			%>
 		
-				<tr><td><%=transactions[i].getTransactionId()%></td><td><%=date%></td><td><%=transactions[i].getAccountId()%></td><td><%=transactions[i].getTransactionType()%></td><td align="right"><%=amount%></td></tr>
+				<tr><td><%=transactions[transactionIndex].getTransactionId()%></td><td><%=date%></td><td><%=transactions[transactionIndex].getAccountId()%></td><td><%=transactions[transactionIndex].getTransactionType()%></td><td align="right"><%=amount%></td></tr>
 			<% } %>
 		<tr>
 		<!-- TODO PAGES: <td colspan="4"><span>1</span>&nbsp;<a href="javascript:__doPostBack('_ctl0$_ctl0$Content$Main$MyTransactions$_ctl54$_ctl1','')">2</a></td> -->

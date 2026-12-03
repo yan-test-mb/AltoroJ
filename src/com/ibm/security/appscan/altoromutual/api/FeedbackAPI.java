@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 package com.ibm.security.appscan.altoromutual.api;
 
 import javax.annotation.security.PermitAll;
@@ -19,18 +20,25 @@ import com.ibm.security.appscan.altoromutual.model.Feedback;
 @Path("/feedback")
 public class FeedbackAPI extends AltoroAPI{
 	
+	/**
+	 * Processes a feedback submission.
+	 *
+	 * @param requestBody the JSON body containing name, email, subject, and message
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a JSON acknowledgment with a feedback ID, the submitted details if retention is disabled, or an error response
+	 */
 	@POST
 	@PermitAll
 	@Path("/submit")
-	public Response sendFeedback(String bodyJSON, @Context HttpServletRequest request) throws JSONException{
+	public Response sendFeedback(String requestBody, @Context HttpServletRequest request) throws JSONException{
 		//Retrieve properties file
 		//ServletUtil.initializeAppProperties(request.getServletContext());
 		
 		String response="";
-		JSONObject myJson = new JSONObject();
+		JSONObject responseJson = new JSONObject();
 		try{
-		myJson =new JSONObject(bodyJSON);
-		}catch (Exception e){
+		responseJson =new JSONObject(requestBody);
+		}catch (Exception exception){
 			return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("{Error: Request is not in JSON format}").build();
 		}
 		
@@ -41,11 +49,11 @@ public class FeedbackAPI extends AltoroAPI{
 		String comments;
 		
 		try{
-			name = (String) myJson.get("name");
-			email = (String) myJson.get("email");
-			subject = (String) myJson.get("subject");
-			comments = (String) myJson.get("message");
-		}catch(JSONException e){
+			name = (String) responseJson.get("name");
+			email = (String) responseJson.get("email");
+			subject = (String) responseJson.get("subject");
+			comments = (String) responseJson.get("message");
+		}catch(JSONException exception){
 			return Response.status(Response.Status.BAD_REQUEST).entity("{\"Error\": \"Body does not contain all the correct attributes\"}").build();
 		}
 		
@@ -56,25 +64,32 @@ public class FeedbackAPI extends AltoroAPI{
 		if(feedbackId!=null){
 			response="{\"status\":\"Thank you!\",\"feedbackId\":\""+feedbackId+"\"}";
 			try{
-				myJson = new JSONObject(response);
-				return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+				responseJson = new JSONObject(response);
+				return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
 			}
-			catch(JSONException e){
-				return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("{\"Error\":\"Unknown internal error:" + e.getLocalizedMessage() + "\"}").build();
+			catch(JSONException exception){
+				return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("{\"Error\":\"Unknown internal error:" + exception.getLocalizedMessage() + "\"}").build();
 			}
 		}
 		else{
-			myJson = new JSONObject();
-			myJson.put("name", name);
-			myJson.put("email",email);
-			myJson.put("subject",subject);
-			myJson.put("comments",comments);
-			return Response.status(Response.Status.OK).entity(myJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
+			responseJson = new JSONObject();
+			responseJson.put("name", name);
+			responseJson.put("email",email);
+			responseJson.put("subject",subject);
+			responseJson.put("comments",comments);
+			return Response.status(Response.Status.OK).entity(responseJson.toString()).type(MediaType.APPLICATION_JSON_TYPE).build();
 		}
 		
 		//return Response.status(200).entity("bodyJSON").build();
 	}
 	
+	/**
+	 * Retrieves a stored feedback submission.
+	 *
+	 * @param feedbackId the numeric feedback ID from the URL
+	 * @param request the HTTP request supplied by the REST framework
+	 * @return a JSON response containing the feedback details
+	 */
 	@GET
 	@Path("/{feedbackId}")
 	public Response getFeedback(@PathParam("feedbackId") String feedbackId, @Context HttpServletRequest request){		

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
 This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -38,39 +39,48 @@ import java.io.IOException;
  *
  */
 public class AuthFilter implements Filter {
-	/* (non-Java-doc)
-	 * @see java.lang.Object#Object()
+	/**
+	 * Creates a session access filter.
 	 */
 	public AuthFilter() {
 		super();
 	}
 
-	/* (non-Java-doc)
-	 * @see javax.servlet.Filter#init(FilterConfig arg0)
+	/**
+	 * Receives the filter configuration; no initialization is needed.
+	 * Does not return a value.
+	 *
+	 * @param config the configuration supplied by the servlet container
 	 */
-	public void init(FilterConfig arg0) throws ServletException {
+	public void init(FilterConfig config) throws ServletException {
 		// do nothing
 	}
 
-	/* (non-Java-doc)
-	 * @see javax.servlet.Filter#doFilter(ServletRequest arg0, ServletResponse arg1, FilterChain arg2)
+	/**
+	 * Passes signed-in HTTP requests down the chain or redirects to login.
+	 * Does not return a value.
+	 *
+	 * @param servletRequest the incoming servlet request
+	 * @param servletResponse the response used for redirects
+	 * @param chain the remaining filter chain
 	 */
-	public void doFilter(ServletRequest req, ServletResponse resp, FilterChain chain) throws IOException, ServletException {
-		if (req instanceof HttpServletRequest){
-			HttpServletRequest request = (HttpServletRequest)req;
+	public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain chain) throws IOException, ServletException {
+		if (servletRequest instanceof HttpServletRequest){
+			HttpServletRequest request = (HttpServletRequest)servletRequest;
 			Object user = request.getSession().getAttribute(ServletUtil.SESSION_ATTR_USER);
 			if (user == null || !(user instanceof User)){
-				((HttpServletResponse)resp).sendRedirect(request.getContextPath()+"/login.jsp");
+				((HttpServletResponse)servletResponse).sendRedirect(request.getContextPath()+"/login.jsp");
 				return;
 			}
 			else {
-				chain.doFilter(req, resp);
+				chain.doFilter(servletRequest, servletResponse);
 			}
 		}
 	}
 
-	/* (non-Java-doc)
-	 * @see javax.servlet.Filter#destroy()
+	/**
+	 * Receives the shutdown callback; no cleanup is needed.
+	 * Does not return a value.
 	 */
 	public void destroy() {
 		// do nothing

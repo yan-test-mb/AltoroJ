@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
  This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -44,11 +45,11 @@ public class CCApplyServlet extends HttpServlet {
 		//redirect to success page
 		
 		try {
-			String passwd = request.getParameter("passwd");
+			String password = request.getParameter("passwd");
 			User user = (User)(request.getSession().getAttribute(ServletUtil.SESSION_ATTR_USER));
 			
 			//correct password entered
-			if (DBUtil.isValidUser(user.getUsername(), passwd.trim().toLowerCase())) {
+			if (DBUtil.isValidUser(user.getUsername(), password.trim().toLowerCase())) {
 				RequestDispatcher dispatcher = request.getRequestDispatcher("/bank/applysuccess.jsp");
 				dispatcher.forward(request, response);	
 			}
@@ -59,7 +60,7 @@ public class CCApplyServlet extends HttpServlet {
 				dispatcher.forward(request, response);
 			}
 			
-		} catch (Exception e) {
+		} catch (Exception exception) {
 			response.sendError(500);
 		}
 				

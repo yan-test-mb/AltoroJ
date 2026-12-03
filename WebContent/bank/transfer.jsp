@@ -1,4 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+<%-- Copyright (c) 2026 Cass
+--%><%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
 <%
@@ -25,7 +26,7 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="membertoc.jspf"/>
-    <td valign="top" colspan="3" class="bb">
+    <td valign="top" colspan="3" class="border-bottom">
     	<%@page import="com.ibm.security.appscan.altoromutual.model.Account"%>
 		
 		<%
@@ -34,16 +35,22 @@ IBM AltoroJ
 				
 		<script type="text/javascript">
 		
-			function confirminput(myform) {
-				var dbt=document.getElementById("fromAccount").value;
-				var cdt=document.getElementById("toAccount").value;
-				var amt=document.getElementById("transferAmount").value;
+			/**
+			 * Checks the account selection and amount on the page.
+			 *
+			 * @param {HTMLFormElement} transferForm The submitting form; its fields are read from the page by ID.
+			 * @returns {boolean} Whether the accounts differ and the amount is greater than zero.
+			 */
+			function confirminput(transferForm) {
+				var sourceAccount=document.getElementById("fromAccount").value;
+				var destinationAccount=document.getElementById("toAccount").value;
+				var transferAmount=document.getElementById("transferAmount").value;
 				
-				if (dbt == cdt) {
+				if (sourceAccount == destinationAccount) {
 					alert("From Account and To Account fields cannot be the same.");
 					return false;
 				}
-				else if (!(amt > 0)){
+				else if (!(transferAmount > 0)){
 					alert("Transfer Amount must be a number greater than 0.");
 					return false;
 				}
@@ -53,7 +60,7 @@ IBM AltoroJ
 
 		</script>
 		
-		<div class="fl" style="width: 99%;">
+		<div class="float-left" style="width: 99%;">
 		
 		<form id="tForm" name="tForm" method="post" action="doTransfer" onsubmit="return (confirminput(tForm));">
 		

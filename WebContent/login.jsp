@@ -1,4 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+<%-- Copyright (c) 2026 Cass
+--%><%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
 <%
@@ -25,8 +26,8 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="/toc.jspf"/>
-   <td valign="top" colspan="3" class="bb">
-		<div class="fl" style="width: 99%;">
+   <td valign="top" colspan="3" class="border-bottom">
+		<div class="float-left" style="width: 99%;">
 		
 		<h1>Online Banking Login</h1>
 		
@@ -74,6 +75,11 @@ IBM AltoroJ
 		</div>
 		
 		<script type="text/javascript">
+			/**
+			 * Focuses whichever login field needs input.
+			 *
+			 * @returns {void} Does not return a value.
+			 */
 			function setfocus() {
 			    if (document.login.uid.value=="") {
 			      	document.login.uid.focus();
@@ -82,16 +88,22 @@ IBM AltoroJ
 			    }
 			}
 			
-			function confirminput(myform) {
-			    if (myform.uid.value.length && myform.passw.value.length) {
+			/**
+			 * Checks that the login form has credentials.
+			 *
+			 * @param {HTMLFormElement} loginForm The form containing the username and password.
+			 * @returns {boolean} Whether both fields are nonempty.
+			 */
+			function confirminput(loginForm) {
+			    if (loginForm.uid.value.length && loginForm.passw.value.length) {
 			      return (true);
-			    } else if (!(myform.uid.value.length)) {
-			      myform.reset();
-			      myform.uid.focus();
+			    } else if (!(loginForm.uid.value.length)) {
+			      loginForm.reset();
+			      loginForm.uid.focus();
 			      alert ("You must enter a valid username");
 			      return (false);
 			    } else {
-			      myform.passw.focus();
+			      loginForm.passw.focus();
 			      alert ("You must enter a valid password");
 			      return (false);
 			    }

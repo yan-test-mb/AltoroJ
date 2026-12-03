@@ -1,4 +1,5 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+<%-- Copyright (c) 2026 Cass
+--%><%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 
 <%
@@ -24,7 +25,7 @@ IBM AltoroJ
 
 <div id="wrapper" style="width: 99%;">
 	<jsp:include page="/bank/membertoc.jspf"/>
-	<td valign="top" colspan="3" class="bb">
+	<td valign="top" colspan="3" class="border-bottom">
 		<%@page import="com.ibm.security.appscan.altoromutual.util.ServletUtil"%>
 		
 		<%
@@ -33,17 +34,23 @@ IBM AltoroJ
 		%>
 		<script language="javascript">
 		
-		function confirmpass(myform)
+		/**
+		 * Checks the password confirmation.
+		 *
+		 * @param {HTMLFormElement} passwordForm The form containing the two password fields.
+		 * @returns {boolean} Whether the passwords are nonempty and match.
+		 */
+		function confirmpass(passwordForm)
 		{
-		  if (myform.password1.value.length && (myform.password1.value==myform.password2.value))
+		  if (passwordForm.password1.value.length && (passwordForm.password1.value==passwordForm.password2.value))
 		  {
 		    return true;
 		  }
 		  else
 		  {
-		    myform.password1.value="";
-		    myform.password2.value="";
-		    myform.password1.focus();
+		    passwordForm.password1.value="";
+		    passwordForm.password2.value="";
+		    passwordForm.password1.focus();
 		    alert ("Passwords do not match");
 		    return false;
 		  }
@@ -52,7 +59,7 @@ IBM AltoroJ
 		</script>
 		
 		<!-- Be careful what you change.  All changes are made directly to AltoroJ database. -->
-		<div class="fl" style="width: 99%;">
+		<div class="float-left" style="width: 99%;">
 		<p><span style="color:#FF0066;font-size:12pt;font-weight:bold;">
 		<%
 		java.lang.String error = (String)request.getSession().getAttribute("message");

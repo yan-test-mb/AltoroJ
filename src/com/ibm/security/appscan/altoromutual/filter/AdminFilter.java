@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
 This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -38,50 +39,59 @@ import java.io.IOException;
  *
  */
 public class AdminFilter implements Filter {
-	/* (non-Java-doc)
-	 * @see java.lang.Object#Object()
+	/**
+	 * Creates an administration access filter.
 	 */
 	public AdminFilter() {
 		super();
 	}
 
-	/* (non-Java-doc)
-	 * @see javax.servlet.Filter#init(FilterConfig arg0)
+	/**
+	 * Receives the filter configuration; no initialization is needed.
+	 * Does not return a value.
+	 *
+	 * @param config the configuration supplied by the servlet container
 	 */
-	public void init(FilterConfig arg0) throws ServletException {
+	public void init(FilterConfig config) throws ServletException {
 		// do nothing
 	}
 
-	/* (non-Java-doc)
-	 * @see javax.servlet.Filter#doFilter(ServletRequest arg0, ServletResponse arg1, FilterChain arg2)
+	/**
+	 * Passes eligible administrative requests down the chain or redirects the caller.
+	 * Does not return a value.
+	 *
+	 * @param servletRequest the incoming servlet request
+	 * @param servletResponse the response used for redirects
+	 * @param chain the remaining filter chain
 	 */
-	public void doFilter(ServletRequest req, ServletResponse resp, FilterChain chain) throws IOException, ServletException {
-		if (req instanceof HttpServletRequest){
+	public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain chain) throws IOException, ServletException {
+		if (servletRequest instanceof HttpServletRequest){
 			//someone logged in through admin-only section of the site
-			HttpServletRequest request = (HttpServletRequest)req;
-			Object admObj = request.getSession().getAttribute(ServletUtil.SESSION_ATTR_ADMIN_KEY);
+			HttpServletRequest request = (HttpServletRequest)servletRequest;
+			Object adminSessionAttribute = request.getSession().getAttribute(ServletUtil.SESSION_ATTR_ADMIN_KEY);
 						
 			Object user = request.getSession().getAttribute(ServletUtil.SESSION_ATTR_USER);
 				
 			if ((user != null && ((User)user).getRole() == Role.Admin) 
-						|| (admObj != null && admObj instanceof String && ((String)admObj).equals(ServletUtil.SESSION_ATTR_ADMIN_VALUE))){
-				chain.doFilter(req, resp);
+						|| (adminSessionAttribute != null && adminSessionAttribute instanceof String && ((String)adminSessionAttribute).equals(ServletUtil.SESSION_ATTR_ADMIN_VALUE))){
+				chain.doFilter(servletRequest, servletResponse);
 				return;
 			} else if (request.getRequestURL().toString().endsWith("/admin/login.jsp") || request.getRequestURL().toString().endsWith("/admin/doAdminLogin")){
-				chain.doFilter(req, resp);
+				chain.doFilter(servletRequest, servletResponse);
 				return;
 			} else if (user == null || !(user instanceof User)){
-				((HttpServletResponse)resp).sendRedirect(request.getContextPath()+"/login.jsp");
+				((HttpServletResponse)servletResponse).sendRedirect(request.getContextPath()+"/login.jsp");
 				return;
 			} else {
-				((HttpServletResponse)resp).sendRedirect(request.getContextPath()+"/bank/main.jsp");
+				((HttpServletResponse)servletResponse).sendRedirect(request.getContextPath()+"/bank/main.jsp");
 				return;
 			}
 		}
 	}
 
-	/* (non-Java-doc)
-	 * @see javax.servlet.Filter#destroy()
+	/**
+	 * Receives the shutdown callback; no cleanup is needed.
+	 * Does not return a value.
 	 */
 	public void destroy() {
 		// do nothing

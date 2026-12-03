@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Cass */
 /**
 This application is for demonstration use only. It contains known application security
 vulnerabilities that were created expressly for demonstrating the functionality of
@@ -39,7 +40,7 @@ public class LoginServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	
     /**
-     * @see HttpServlet#HttpServlet()
+     * Creates the servlet for login requests.
      */
     public LoginServlet() {
         super();
@@ -53,7 +54,7 @@ public class LoginServlet extends HttpServlet {
 		try {
 			HttpSession session = request.getSession(false);
 			session.removeAttribute(ServletUtil.SESSION_ATTR_USER);
-		} catch (Exception e){
+		} catch (Exception exception){
 			// do nothing
 		} finally {
 			response.sendRedirect("index.jsp");
@@ -83,8 +84,8 @@ public class LoginServlet extends HttpServlet {
 				Log4AltoroJ.getInstance().logError("Login failed >>> User: " +username + " >>> Password: " + password);
 				throw new Exception("Login Failed: We're sorry, but this username or password was not found in our system. Please try again.");
 			}
-		} catch (Exception ex) {
-			request.getSession(true).setAttribute("loginError", ex.getLocalizedMessage());
+		} catch (Exception exception) {
+			request.getSession(true).setAttribute("loginError", exception.getLocalizedMessage());
 			response.sendRedirect("login.jsp");
 			return;
 		}
@@ -95,8 +96,8 @@ public class LoginServlet extends HttpServlet {
 			response.addCookie(accountCookie);
 			response.sendRedirect(request.getContextPath()+"/bank/main.jsp");
 			}
-		catch (Exception ex){
-			ex.printStackTrace();
+		catch (Exception exception){
+			exception.printStackTrace();
 			response.sendError(500);
 		}
 			

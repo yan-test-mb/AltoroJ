@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Cass -->
 <!-- HTML for static distribution bundle build -->
 <!DOCTYPE html>
 <html lang="en">
@@ -36,10 +37,15 @@
     <script src="./swagger-ui-bundle.js"> </script>
     <script src="./swagger-ui-standalone-preset.js"> </script>
     <script>
+    /**
+     * Initializes the API documentation viewer.
+     *
+     * @returns {void} Does not return a value.
+     */
     window.onload = function() {
 
       // Build a system
-      const ui = SwaggerUIBundle({
+      const swaggerUi = SwaggerUIBundle({
         url: window.location.href.substr(0, window.location.href.lastIndexOf("\/") + 1) + "properties.json",
         dom_id: '#swagger-ui',
         deepLinking: true,
@@ -53,7 +59,7 @@
         layout: "StandaloneLayout"
       })
 
-      window.ui = ui
+      window.ui = swaggerUi
     }
   </script>
   </div>
